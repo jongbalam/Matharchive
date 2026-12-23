@@ -12,7 +12,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-:root{color-scheme:light dark;--font:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;--bg:light-dark(#ffffff,#101114);--paper:light-dark(#ffffff,#18191d);--soft:light-dark(#f3f3f4,#1d1f24);--ink:light-dark(#141519,#eeeff2);--mut:light-dark(#5e626b,#a0a4ad);--line:light-dark(#e3e4e7,#2d2f36);--node:light-dark(#141519,#eeeff2);--nodeink:light-dark(#ffffff,#121419);--uink:light-dark(#ffffff,#0f1115);--own:light-dark(#2b46f0,#8c9cff);--ownink:light-dark(#ffffff,#0d1130);--acc:var(--node);--accink:var(--nodeink);--blue:light-dark(#2b56d6,#7f9cf5);--red:light-dark(#d23f27,#f28369);--teal:light-dark(#0c7873,#43bdb5)}
+:root{color-scheme:light dark;--font:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;--bg:light-dark(#ffffff,#101114);--paper:light-dark(#ffffff,#18191d);--soft:light-dark(#f3f3f4,#1d1f24);--ink:light-dark(#141519,#eeeff2);--mut:light-dark(#5e626b,#a0a4ad);--line:light-dark(#e3e4e7,#2d2f36);--node:light-dark(#141519,#eeeff2);--nodeink:light-dark(#ffffff,#121419);--uink:light-dark(#ffffff,#0f1115);--own:light-dark(#2b46f0,#8c9cff);--ownink:light-dark(#ffffff,#0d1130);--acc:var(--node);--accink:var(--nodeink);--blue:light-dark(#2b56d6,#7f9cf5);--red:light-dark(#d23f27,#f28369);--teal:light-dark(#0c7873,#43bdb5);--star:light-dark(#e39a00,#ffc83d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--font);overflow-x:clip;-webkit-font-smoothing:antialiased}
@@ -27,7 +27,13 @@ body[data-mode=own]{--acc:var(--own);--accink:var(--ownink)}
 <body>
 <style>.add,.edb,#sve,#map .pl,#cpy{display:none!important}</style>
 <script>
-window.claude={use:async n=>n!=='db'?null:{collection:()=>({onSnapshot:(ok,no)=>{fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json();}).then(a=>ok({docs:a.map(d=>({id:d.id,data:()=>d})),metadata:{fromCache:false}})).catch(no);}})}};
+window.claude={use:async n=>{if(n!=='db')return null;
+  // 사이트의 별표는 이 브라우저에만 저장된다
+  const K='gj-stars';let base=[],ok=null,ov={};try{ov=JSON.parse(localStorage.getItem(K))||{};}catch(e){}
+  const emit=()=>ok&&ok({docs:base.map(d=>({id:d.id,data:()=>Object.assign({},d,d.id in ov?{star:!!ov[d.id]}:{})})),metadata:{fromCache:false}});
+  return {collection:()=>({doc:id=>({update:async v=>{const o=Object.assign({},ov,{[id]:v.star?1:0});localStorage.setItem(K,JSON.stringify(o));ov=o;}}),
+    onSnapshot:(f,no)=>{ok=f;fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json();}).then(a=>{base=a;emit();}).catch(no);}})};
+}};
 </script>
 
 <style>
@@ -53,6 +59,12 @@ window.claude={use:async n=>n!=='db'?null:{collection:()=>({onSnapshot:(ok,no)=>
 .seg button[aria-selected=true]{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
 .bar input{flex:1 1 220px;min-height:48px;border:1px solid transparent;border-radius:12px;background:var(--soft);padding:0 14px;font-size:16px}
 .bar input:focus{border-color:var(--acc);background:var(--paper);outline:none}
+.stf{border:1.5px solid transparent;background:var(--soft);border-radius:12px;min-height:48px;padding:0 16px;font-weight:700;font-size:15px;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.stf i{font-style:normal;font-weight:500;color:var(--mut)}
+.stf[aria-pressed=true]{border-color:var(--star);background:var(--paper)}
+.sic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;display:block}
+.stf .sic{color:var(--star);width:18px;height:18px}
+.stf[aria-pressed=true] .sic,.sb[aria-pressed=true] .sic{fill:currentColor}
 </style>
 <header class="top">
   <div class="wrap">
@@ -67,6 +79,7 @@ window.claude={use:async n=>n!=='db'?null:{collection:()=>({onSnapshot:(ok,no)=>
         <button role="tab" data-s="m1" aria-selected="false">수학Ⅰ<i></i></button>
         <button role="tab" data-s="m2" aria-selected="true">수학Ⅱ<i></i></button>
       </div>
+      <button class="stf" id="stf" aria-pressed="false"><svg class="sic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1.1 6.3L12 17.4l-5.6 3 1.1-6.3L3 9.7l6.2-.9z"/></svg>별표만<i id="stn"></i></button>
       <input id="q" type="search" placeholder="제목·시험·아이디어 검색" aria-label="문항 검색">
     </div>
   </div>
@@ -148,6 +161,9 @@ window.claude={use:async n=>n!=='db'?null:{collection:()=>({onSnapshot:(ok,no)=>
 .shot.no{background:var(--soft);color:var(--mut);padding:16px 18px;font-size:14px}
 .hl{display:flex;align-items:baseline;gap:10px;justify-content:space-between}
 .hl h4{flex:1}
+.sb{border:0;background:none;color:var(--mut);width:44px;height:44px;margin:-10px -12px -10px -6px;display:grid;place-items:center;border-radius:10px;align-self:center;flex:none}
+.sb:hover,.sb[aria-pressed=true]{color:var(--star)}
+.pc.on{border-color:var(--star);box-shadow:0 0 0 1px var(--star)}
 .an{font-weight:700;font-size:15px;white-space:nowrap}
 .tg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px;color:var(--mut);align-items:center}
 .ty{font-weight:700;color:var(--c)}
@@ -321,7 +337,7 @@ for(const k of Object.keys(TAX)){
 
 const mem={get(k){try{return localStorage.getItem('gj-'+k);}catch(e){return null;}},set(k,v){try{localStorage.setItem('gj-'+k,v);}catch(e){}}};
 const MODE={own:'자작',exam:'기출'};
-const S={subj:mem.get('subj')==='m1'?'m1':'m2',f:mem.get('mode')==='exam'?'exam':'own',sel:null,zoom:null,q:'',items:[],db:'wait',open:new Set(),scrolled:false};
+const S={subj:mem.get('subj')==='m1'?'m1':'m2',f:mem.get('mode')==='exam'?'exam':'own',sel:null,zoom:null,q:'',star:false,items:[],db:'wait',open:new Set(),scrolled:false};
 let col=null,editing=null,W=1000,H=800,CXc=500,focusId=null;
 const $=id=>document.getElementById(id);
 const svg=$('map'),box=$('mapbox');
@@ -334,7 +350,7 @@ const ctx=document.createElement('canvas').getContext('2d');
 const tw=(t,sz,wt)=>{ctx.font=`${wt} ${sz}px ${FONT}`;return ctx.measureText(t).width;};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 
-function pool(){return S.items.filter(p=>p&&p.subj===S.subj&&grp(p.src)===S.f);}
+function pool(){return S.items.filter(p=>p&&p.subj===S.subj&&grp(p.src)===S.f&&(!S.star||p.star));}
 function devList(p){return Array.isArray(p.dev)?p.dev:[];}
 function counts(ps){
   const I=IDX[S.subj],c={};const add=k=>c[k]=(c[k]||0)+1;
@@ -504,8 +520,8 @@ function more(p){
 }
 const draft=p=>p.status&&p.status!=='정리 완료'?`<span class="dr">${esc(p.status)}</span>`:'';
 function card(p){
-  return `<article class="pc" data-id="${esc(p.id)}">${p.fig?`<button class="shot" data-stem="${esc(p.id)}" aria-label="${esc(ptitle(p))} 발문 보기"><img loading="lazy" alt="" src="${esc(p.fig)}"></button>`:`<button class="shot no" data-stem="${esc(p.id)}">${p.stem?'발문 보기':'아직 발문이 없어요'}</button>`}
-<div class="in"><div class="hl"><h4><button class="stl" data-stem="${esc(p.id)}">${esc(ptitle(p))}</button></h4><span class="an">답 ${esc(p.ans||'–')}</span></div>
+  return `<article class="pc${p.star?' on':''}" data-id="${esc(p.id)}">${p.fig?`<button class="shot" data-stem="${esc(p.id)}" aria-label="${esc(ptitle(p))} 발문 보기"><img loading="lazy" alt="" src="${esc(p.fig)}"></button>`:`<button class="shot no" data-stem="${esc(p.id)}">${p.stem?'발문 보기':'아직 발문이 없어요'}</button>`}
+<div class="in"><div class="hl"><h4><button class="stl" data-stem="${esc(p.id)}">${esc(ptitle(p))}</button></h4><span class="an">답 ${esc(p.ans||'–')}</span><button class="sb" data-star="${esc(p.id)}" aria-pressed="${!!p.star}" aria-label="${esc(ptitle(p))} 별표" title="별표"><svg class="sic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1.1 6.3L12 17.4l-5.6 3 1.1-6.3L3 9.7l6.2-.9z"/></svg></button></div>
 <div class="tg">${TYPEC(p)}${level(p)}${p.src!=='자작'&&p.src!=='평가원'?`<span>${esc(p.src||'')}</span>`:''}${draft(p)}</div>${more(p)}</div></article>`;
 }
 function groupOf(p){
@@ -520,21 +536,22 @@ function renderList(){
   if(q)arr=arr.filter(p=>[p.title,p.exam,srcLabel(p.exam),p.idea,p.sol,p.note,p.ans,p.stem].join(' ').toLowerCase().includes(q));
   arr.sort(sortFn);
   const L=selLabel();
-  $('lt').textContent=L?L[0]:TAX[S.subj].name+' '+MODE[S.f]+' 문항';
+  $('lt').textContent=L?L[0]:TAX[S.subj].name+' '+MODE[S.f]+' 문항'+(S.star?' · 별표':'');
   $('ls').textContent=(L?MODE[S.f]+' · '+L[1]+' · ':'')+arr.length+'문항';
   $('clr').hidden=!S.sel;
   const G=new Map();for(const p of arr){const g=groupOf(p);if(!G.has(g))G.set(g,[]);G.get(g).push(p);}
   let html=[...G].map(([g,a])=>`<h3 class="gh">${esc(g)}<i>${a.length}</i></h3><div class="cards">${a.map(card).join('')}</div>`).join('');
-  if(!arr.length)html=`<div class="empty">${S.db==='wait'?'문항을 불러오는 중이에요.':q?'검색어에 맞는 문항이 없어요.':S.sel?`이 노드에 연결된 ${MODE[S.f]} 문항이 아직 없어요.`:`아직 ${MODE[S.f]} 문항이 없어요.`}</div>`;
+  if(!arr.length)html=`<div class="empty">${S.db==='wait'?'문항을 불러오는 중이에요.':S.star&&!q&&!S.sel?`${TAX[S.subj].name} ${MODE[S.f]}에 별표한 문항이 없어요. 카드의 별을 누르면 여기에 모여요.`:q?'검색어에 맞는 문항이 없어요.':S.sel?`이 노드에 연결된 ${MODE[S.f]} 문항이 아직 없어요.`:`아직 ${MODE[S.f]} 문항이 없어요.`}</div>`;
   $('list').innerHTML=html;
   for(const d of $('list').querySelectorAll('details[open]'))typeset(d);
 }
 function renderStats(){
-  const n=(f,s)=>S.items.filter(p=>p&&grp(p.src)===f&&(!s||p.subj===s)).length,ready=S.items.length>0||S.db==='ok';
+  const n=(f,s)=>S.items.filter(p=>p&&grp(p.src)===f&&(!s||p.subj===s)&&(!S.star||p.star)).length,ready=S.items.length>0||S.db==='ok';
   for(const f of ['own','exam']){$('n'+f).textContent=ready?n(f):'–';if(ready)$('s'+f).textContent=`수학Ⅰ ${n(f,'m1')} · 수학Ⅱ ${n(f,'m2')}`;}
   for(const b of $('subj').querySelectorAll('[data-s]')){b.setAttribute('aria-selected',String(b.getAttribute('data-s')===S.subj));b.querySelector('i').textContent=ready?n(S.f,b.getAttribute('data-s')):'';}
   for(const b of $('srcf').querySelectorAll('[data-f]'))b.setAttribute('aria-selected',String(b.getAttribute('data-f')===S.f));
   document.body.dataset.mode=S.f;
+  $('stf').setAttribute('aria-pressed',String(S.star));$('stn').textContent=ready?S.items.filter(p=>p&&p.star).length:'';
   $('stats').textContent={none:'이 보기에서는 데이터베이스를 쓸 수 없어 문항이 보이지 않아요.',err:'문항을 불러오지 못했어요. 페이지를 다시 열어 주세요.',wait:'문항 불러오는 중…',slow:'최신 데이터를 아직 받지 못했어요.'}[S.db]||'';
 }
 function syncMap(){const m=mem.get('map-'+S.f);$('mapd').open=m==null?S.f==='exam':m==='1';}
@@ -547,10 +564,21 @@ $('subj').addEventListener('click',e=>{
 function setMode(f){if(f===S.f)return;S.f=f;mem.set('mode',f);S.sel=null;S.scrolled=false;syncMap();}
 $('srcf').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){setMode(b.getAttribute('data-f'));render();}});
 $('mapd').querySelector('summary').addEventListener('click',()=>{mem.set('map-'+S.f,$('mapd').open?'0':'1');});
+$('stf').addEventListener('click',()=>{S.star=!S.star;S.sel=null;render();});
+const busy=new Set();
+async function setStar(id){
+  const p=S.items.find(x=>x&&x.id===id);if(!p||!col||busy.has(id))return;
+  const show=v=>{const q=S.items.find(x=>x&&x.id===id);if(q)q.star=v;if(S.star){render();return;}renderStats();
+    const c=[...$('list').querySelectorAll('.pc')].find(x=>x.getAttribute('data-id')===id);if(c){c.classList.toggle('on',v);c.querySelector('.sb').setAttribute('aria-pressed',String(v));}};
+  const v=!p.star;busy.add(id);show(v);
+  try{await col.doc(id).update({star:v});toast(v?'별표했어요':'별표를 뺐어요');}
+  catch(e){show(!v);toast('별표를 저장하지 못했어요');}
+  finally{busy.delete(id);}
+}
 $('clr').addEventListener('click',()=>{S.sel=null;render();});
 let qt=null;$('q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{S.q=e.target.value;renderList();},120);});
 $('list').addEventListener('toggle',e=>{const d=e.target;if(d.tagName!=='DETAILS')return;const id=d.getAttribute('data-id');if(d.open){S.open.add(id);typeset(d);}else S.open.delete(id);},true);
-$('list').addEventListener('click',e=>{const st=e.target.closest('[data-stem]');if(st){openStem(st.getAttribute('data-stem'));return;}const b=e.target.closest('[data-edit]');if(b)openForm(b.getAttribute('data-edit'));});
+$('list').addEventListener('click',e=>{const sb=e.target.closest('[data-star]');if(sb){setStar(sb.getAttribute('data-star'));return;}const st=e.target.closest('[data-stem]');if(st){openStem(st.getAttribute('data-stem'));return;}const b=e.target.closest('[data-edit]');if(b)openForm(b.getAttribute('data-edit'));});
 let stemId=null;
 function bld(h){return h.replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');}
 function stemHTML(src){
@@ -644,7 +672,7 @@ form.addEventListener('submit',async e=>{
     ans:el.ans.value.trim(),diff:+el.diff.value,qual:qv===''?null:Math.max(0,Math.min(10,+qv)),
     idea:el.idea.value.trim(),sol:el.sol.value.trim(),note:el.note.value.trim(),stem:el.stem.value.trim(),review:el.review.value,status:el.status.value,
     ord:prev&&prev.ord&&prev.exam===el.exam.value.trim()?prev.ord:guessOrd(el.exam.value),created:prev&&prev.created?prev.created:today()};
-  if(prev&&prev.fig)data.fig=prev.fig;if(prev&&prev.trap)data.trap=prev.trap;
+  if(prev&&prev.fig)data.fig=prev.fig;if(prev&&prev.trap)data.trap=prev.trap;if(prev&&prev.star)data.star=true;
   const btn=$('fsv');btn.disabled=true;btn.textContent='저장 중…';
   try{
     const ref=editing?col.doc(editing):col.doc();
