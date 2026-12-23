@@ -12,8 +12,8 @@
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-:root{color-scheme:light dark;--font:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;--bg:light-dark(#ffffff,#101114);--paper:light-dark(#ffffff,#18191d);--soft:light-dark(#f3f3f4,#1d1f24);--ink:light-dark(#141519,#eeeff2);--mut:light-dark(#5e626b,#a0a4ad);--line:light-dark(#e3e4e7,#2d2f36);--node:light-dark(#141519,#eeeff2);--nodeink:light-dark(#ffffff,#121419);--uink:light-dark(#ffffff,#0f1115);--own:light-dark(#2b46f0,#8c9cff);--ownink:light-dark(#ffffff,#0d1130);--acc:var(--node);--accink:var(--nodeink);--blue:light-dark(#2b56d6,#7f9cf5);--red:light-dark(#d23f27,#f28369);--teal:light-dark(#0c7873,#43bdb5);--star:light-dark(#e39a00,#ffc83d)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--font:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;--bg:#f6f7f9;--paper:#ffffff;--soft:#eff1f5;--ink:#1b2130;--mut:#5b6476;--line:#e2e6ed;--node:#2f3a52;--nodeink:#ffffff;--uink:#ffffff;--own:#3563e9;--ownink:#ffffff;--acc:var(--own);--accink:var(--ownink);--blue:#3563e9;--red:#d23f27;--teal:#0c7873;--star:#e39a00}
+
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--font);overflow-x:clip;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -256,6 +256,32 @@ dd{margin:0;font-size:15px;line-height:1.6;overflow-wrap:anywhere}
 .ansr b{font-size:17px}
 .cpbox{width:100%;min-height:240px;font-size:13px!important;font-family:ui-monospace,Menlo,monospace!important}
 </style>
+<style>
+/* 밝은 화면 고정 */
+.wrap{max-width:1160px}
+.top{padding-top:clamp(28px,4vw,52px)}
+.tt h1{font-size:clamp(26px,3.6vw,34px);letter-spacing:-.03em}
+.modes{gap:12px}
+.modes button,.modes [aria-selected=true],.modes [data-f=own][aria-selected=true]{background:var(--paper);color:var(--ink);border:1.5px solid var(--line);border-radius:16px;padding:16px 20px;align-items:center}
+.modes button:hover{border-color:#c3cad8}
+.modes [aria-selected=true],.modes [data-f=own][aria-selected=true]{background:#eef3ff;border-color:var(--acc)}
+.modes [aria-selected=true] .ml,.modes [aria-selected=true] b{color:var(--acc)}
+.modes [aria-selected=true] small{color:#4b5a80}
+.modes .ml{font-size:19px;font-weight:700}
+.modes b{font-size:clamp(30px,4vw,38px);line-height:1;font-weight:700;letter-spacing:-.03em}
+.seg{background:#e9ecf1}
+.bar input,.stf{background:var(--paper);border:1.5px solid var(--line)}
+.stf[aria-pressed=true]{background:#fff8e6}
+.pc{border:1px solid var(--line);border-radius:16px;transition:box-shadow .18s,border-color .18s}
+.pc:hover{box-shadow:0 6px 20px rgba(25,40,80,.07);border-color:#d3d9e4}
+.pc.on,.pc.on:hover{border-color:var(--star);box-shadow:0 0 0 1px var(--star)}
+.pc h4{font-size:17px;font-weight:700}
+.shot{border-bottom-color:#eef0f4}
+.shot:hover img{transform:none}
+.lh h2{font-size:23px;font-weight:700}
+#map .n-s rect{fill:#dde5f5}#map .n-s text{fill:var(--ink)}
+@media(max-width:480px){.modes button{grid-template-columns:minmax(0,1fr) auto;padding:14px 14px}.modes b{grid-row:1;grid-column:2;margin:0;font-size:26px}.modes small{grid-row:2;grid-column:1/3}.modes .ml{align-self:center}}
+</style>
 <footer class="wrap foot">
   <p>제목이나 그림을 누르면 발문이 떠요. ‘검토’는 직접 검증한 문항과 외부 해설을 요약한 문항을 구분해요. 기출문제의 저작권은 한국교육과정평가원에 있어요.</p>
   <button id="cpy">JSON 복사</button>
@@ -438,8 +464,8 @@ function draw(){
   const cl=CXc-cw/2,cr=CXc+cw/2;
   for(const s of T.stages){
     const g=geo[s.id];
-    out.push(`<path class="ed" style="stroke:var(--node);stroke-width:2.2" d="${curve(cl,cy,SX,g.y)}"/>`);
-    for(const [id] of s.leaves)out.push(`<path class="ed" style="stroke:var(--node);stroke-width:1.3" d="${curve(SX-g.w,g.y,LX,geo[id].y)}"/>`);
+    out.push(`<path class="ed" style="stroke:#a9b4ca;stroke-width:2.2" d="${curve(cl,cy,SX,g.y)}"/>`);
+    for(const [id] of s.leaves)out.push(`<path class="ed" style="stroke:#a9b4ca;stroke-width:1.3" d="${curve(SX-g.w,g.y,LX,geo[id].y)}"/>`);
   }
   for(const u of T.units){
     const g=geo[u.id],c=`var(--${u.c})`;
