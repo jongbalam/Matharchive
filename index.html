@@ -35,7 +35,7 @@ button{cursor:pointer}
 .top{padding-top:clamp(24px,3.4vw,40px)}
 .tt{display:flex;align-items:center;gap:12px;min-height:36px}
 .tt h1{flex:1;margin:0;font-size:24px;line-height:1.2;font-weight:700;letter-spacing:-.025em}
-.tt h1.logo{display:flex;align-items:center;gap:9px;font-size:25px;line-height:36px;font-weight:450;letter-spacing:-.03em}.logo b{font-weight:750}.lg{width:34px;height:34px;flex:none}
+.tt h1.logo{display:flex;align-items:center;margin-left:-3px}.lg{width:44px;height:44px;flex:none}
 .modes{display:flex;gap:24px;margin-top:18px;border-bottom:1px solid var(--line)}
 .modes button{display:flex;align-items:center;gap:8px;height:44px;padding:0;border:0;background:none;color:var(--cap);margin-bottom:-1px;border-bottom:2px solid transparent}
 .modes button:hover{color:var(--ink)}
@@ -304,7 +304,7 @@ window.claude={use:async n=>{if(n!=='db')return null;
 
 <header class="top">
   <div class="wrap">
-    <div class="tt"><h1 class="logo" aria-label="matharchive 기출&amp;자작"><svg class="lg" viewBox="0 0 48 48" aria-hidden="true"><path d="M4 42C11 42 17 40 20.5 36" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/><path d="M24 17C30 9 36 6.5 44 6" fill="none" stroke="var(--acc)" stroke-width="5" stroke-linecap="round"/><circle cx="24" cy="33" r="5" fill="var(--bg)" stroke="var(--ink)" stroke-width="3.8"/><circle cx="24" cy="15.5" r="6.4" fill="var(--acc)"/></svg><span aria-hidden="true"><b>math</b>archive</span></h1><button class="add" id="addBtn">문항 추가</button></div>
+    <div class="tt"><h1 class="logo" aria-label="기출&amp;자작"><svg class="lg" viewBox="0 0 48 48" aria-hidden="true"><path d="M4 42C11 42 17 40 20.5 36" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/><path d="M24 17C30 9 36 6.5 44 6" fill="none" stroke="var(--acc)" stroke-width="5" stroke-linecap="round"/><circle cx="24" cy="33" r="5" fill="var(--bg)" stroke="var(--ink)" stroke-width="3.8"/><circle cx="24" cy="15.5" r="6.4" fill="var(--acc)"/></svg></h1><button class="add" id="addBtn">문항 추가</button></div>
     <div class="modes" role="tablist" aria-label="문항 구분" id="srcf">
       <button role="tab" data-f="exam" aria-selected="true"><span class="ml">기출</span><b id="nexam">–</b><small id="sexam">평가원·학평</small></button>
       <button role="tab" data-f="own" aria-selected="false"><span class="ml">자작</span><b id="nown">–</b><small id="sown">직접 만든 문항</small></button>
