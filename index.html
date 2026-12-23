@@ -70,8 +70,8 @@ window.claude={use:async n=>{if(n!=='db')return null;
   <div class="wrap">
     <div class="tt"><h1>기출&amp;자작</h1><button class="add" id="addBtn">문항 추가</button></div>
     <div class="modes" role="tablist" aria-label="문항 구분" id="srcf">
-      <button role="tab" data-f="own" aria-selected="true"><span class="ml">자작</span><b id="nown">–</b><small id="sown">직접 만든 문항</small></button>
-      <button role="tab" data-f="exam" aria-selected="false"><span class="ml">기출</span><b id="nexam">–</b><small id="sexam">평가원·학평</small></button>
+      <button role="tab" data-f="exam" aria-selected="true"><span class="ml">기출</span><b id="nexam">–</b><small id="sexam">평가원·학평</small></button>
+      <button role="tab" data-f="own" aria-selected="false"><span class="ml">자작</span><b id="nown">–</b><small id="sown">직접 만든 문항</small></button>
     </div>
     <p class="stats" id="stats" role="status">문항 불러오는 중…</p>
     <div class="bar">
@@ -363,7 +363,7 @@ for(const k of Object.keys(TAX)){
 
 const mem={get(k){try{return localStorage.getItem('gj-'+k);}catch(e){return null;}},set(k,v){try{localStorage.setItem('gj-'+k,v);}catch(e){}}};
 const MODE={own:'자작',exam:'기출'};
-const S={subj:mem.get('subj')==='m1'?'m1':'m2',f:mem.get('mode')==='exam'?'exam':'own',sel:null,zoom:null,q:'',star:false,items:[],db:'wait',open:new Set(),scrolled:false};
+const S={subj:mem.get('subj')==='m1'?'m1':'m2',f:mem.get('mode')==='own'?'own':'exam',sel:null,zoom:null,q:'',star:false,items:[],db:'wait',open:new Set(),scrolled:false};
 let col=null,editing=null,W=1000,H=800,CXc=500,focusId=null;
 const $=id=>document.getElementById(id);
 const svg=$('map'),box=$('mapbox');
