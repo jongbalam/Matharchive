@@ -244,6 +244,7 @@ dl{margin:0}dt{font-size:13px;color:var(--cap);font-weight:600;margin-top:4px}dd
 .paper .box2 .bt,.paper .sans{color:var(--acc)}
 .paper.scan{padding:16px}
 .paper.sol{line-height:1.7;margin:4px 0 6px}
+.paper .li{display:block;position:relative;padding-left:16px;margin:7px 0}.paper .li::before{content:"";position:absolute;left:4px;top:.75em;width:4px;height:4px;border-radius:50%;background:var(--cap)}.paper .li.l2{margin-left:16px}
 .pc .paper.sol{border:0;padding:0 0 4px}
 .paper.sol .sh{color:var(--ink);font-weight:700}
 
@@ -631,7 +632,8 @@ function stemHTML(src){
   const tb=l=>/^\s*\|.*\|\s*$/.test(l),L=String(src).replace(/\r/g,'').split('\n'),N=[];
   L.forEach((l,i)=>{if(i&&l.trim()&&L[i-1].trim()&&tb(l)!==tb(L[i-1]))N.push('');N.push(l);});
   const cells=l=>{const c=[''];let m=false;for(const x of l.trim().replace(/^\||\|$/g,'')){if(x==='$')m=!m;if(x==='|'&&!m)c.push('');else c[c.length-1]+=x;}return c;};
-  const para=ls=>{let h='';ls.forEach((l,i)=>{const d=/^\s*\$\$/.test(l),pd=i>0&&/\$\$\s*$/.test(ls[i-1]);if(i>0&&!d&&!pd)h+='<br>';h+=esc(l);});return '<p>'+bld(h)+'</p>';};
+  const para=ls=>{let h='';ls.forEach((l,i)=>{const li=x=>x&&x.match(/^(\s*)[-*]\s+(.*)$/),k=li(l);if(k){h+='<span class="li'+(k[1].length>1?' l2':'')+'">'+esc(k[2])+'</span>';return;}
+    const d=/^\s*\$\$/.test(l),pd=i>0&&/\$\$\s*$/.test(ls[i-1]);if(i>0&&!d&&!pd&&!li(ls[i-1]))h+='<br>';h+=esc(l);});return '<p>'+bld(h)+'</p>';};
   const blocks=N.join('\n').split(/\n\s*\n/);
   return blocks.map(b=>{const ls=b.split('\n').filter(l=>l.trim()!=='');
     if(ls.length&&ls.every(l=>/^\s*>/.test(l))){const ps=ls.map(l=>l.replace(/^\s*>\s?/,''));const m=ps[0].match(/^\[(.+)\]$/);if(m)return '<div class="box2"><div class="bt">'+esc(m[1])+'</div>'+ps.slice(1).map(l=>'<p>'+bld(esc(l))+'</p>').join('')+'</div>';return '<div class="box">'+ps.map(l=>'<p>'+esc(l)+'</p>').join('')+'</div>';}
