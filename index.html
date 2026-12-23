@@ -235,6 +235,8 @@ h3.gw+.cards{margin:6px 0 20px}
 .cpbox{min-height:300px;font:13px/1.6 var(--mono)!important}
 
 /* 정답·풀이 접기 */
+.sdlg .svr{min-width:0}
+@media(min-width:1040px){.sdlg.two{width:min(1180px,100%);grid-template-columns:minmax(0,500px) minmax(0,1fr);column-gap:20px;align-items:start}.sdlg.two .dh,.sdlg.two .meta{grid-column:1/-1}.sdlg.two #svb{position:sticky;top:69px}.sdlg.two .acp{transition:none}}
 .acc{border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .acc+.acc{margin-top:8px}
 .acc>button{width:100%;min-height:44px;border:0;background:var(--soft);padding:0 14px;display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:var(--ink);text-align:left}
@@ -375,7 +377,7 @@ window.claude={use:async n=>{if(n!=='db')return null;
 <div class="ovl" id="svo" hidden>
   <div class="dlg sdlg" role="dialog" aria-modal="true" aria-labelledby="svt"><div class="dh"><h2 id="svt">발문</h2><button type="button" class="ed" id="sve">수정</button><button type="button" class="x" id="svx" aria-label="닫기">×</button></div>
   <p class="meta" id="svm"></p><div id="svb"></div>
-  <div><div class="acc"><button type="button" id="sva" aria-expanded="false" aria-controls="svap">정답 보기</button><div class="acp" id="svap"><div><b id="svans"></b></div></div></div>
+  <div class="svr"><div class="acc"><button type="button" id="sva" aria-expanded="false" aria-controls="svap">정답 보기</button><div class="acp" id="svap"><div><b id="svans"></b></div></div></div>
   <div class="acc" id="svsa"><button type="button" id="svs" aria-expanded="false" aria-controls="svsp">풀이 과정 보기</button><div class="acp" id="svsp"><div id="svsol"></div></div></div></div></div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -689,7 +691,8 @@ $('stf').addEventListener('click',()=>{S.star=!S.star;S.sel=null;render();});
 $('clr').addEventListener('click',()=>{S.sel=null;render();});
 let qt=null;$('q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{S.q=e.target.value;renderList();},120);});
 $('list').addEventListener('toggle',e=>{const d=e.target;if(d.tagName!=='DETAILS')return;const id=d.getAttribute('data-id');if(d.open){S.open.add(id);typeset(d);}else S.open.delete(id);},true);
-$('list').addEventListener('click',e=>{const gt=e.target.closest('[data-g]');if(gt){const k=gt.getAttribute('data-g');S.yo[k]=gt.getAttribute('aria-expanded')!=='true';renderList();for(const x of $('list').querySelectorAll('[data-g]'))if(x.getAttribute('data-g')===k)x.focus({preventScroll:true});return;}const an=e.target.closest('[data-ans]');if(an){const id=an.getAttribute('data-ans'),p=S.items.find(x=>x&&x.id===id),on=!S.ans.has(id);if(!p)return;on?S.ans.add(id):S.ans.delete(id);an.setAttribute('aria-expanded',String(on));an.textContent=on?'답 '+(p.ans||'–'):'답 보기';return;}const st=e.target.closest('[data-stem]');if(st){openStem(st.getAttribute('data-stem'));return;}const b=e.target.closest('[data-edit]');if(b)openForm(b.getAttribute('data-edit'));});
+const WIDE=matchMedia('(min-width:721px)');
+$('list').addEventListener('click',e=>{const sm=e.target.closest('.pc details>summary');if(sm){const d=sm.parentNode;if(WIDE.matches&&!d.open){e.preventDefault();openStem(d.getAttribute('data-id'),true);}return;}const gt=e.target.closest('[data-g]');if(gt){const k=gt.getAttribute('data-g');S.yo[k]=gt.getAttribute('aria-expanded')!=='true';renderList();for(const x of $('list').querySelectorAll('[data-g]'))if(x.getAttribute('data-g')===k)x.focus({preventScroll:true});return;}const an=e.target.closest('[data-ans]');if(an){const id=an.getAttribute('data-ans'),p=S.items.find(x=>x&&x.id===id),on=!S.ans.has(id);if(!p)return;on?S.ans.add(id):S.ans.delete(id);an.setAttribute('aria-expanded',String(on));an.textContent=on?'답 '+(p.ans||'–'):'답 보기';return;}const st=e.target.closest('[data-stem]');if(st){openStem(st.getAttribute('data-stem'));return;}const b=e.target.closest('[data-edit]');if(b)openForm(b.getAttribute('data-edit'));});
 let stemId=null;
 function bld(h){return h.replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');}
 function stemHTML(src){
@@ -720,7 +723,7 @@ function fitMath(el){
   for(const t of el.querySelectorAll('.stw')){const tb=t.firstElementChild;if(!tb)continue;tb.style.fontSize='';const w=t.clientWidth,sw=tb.scrollWidth;if(w>0&&sw>w+1)tb.style.fontSize=Math.max(9,Math.floor(14*w/sw))+'px';}
 }
 window.addEventListener('resize',()=>{for(const e of document.querySelectorAll('.paper'))fitMath(e);});
-function openStem(id){
+function openStem(id,sol){
   const p=S.items.find(x=>x.id===id);if(!p)return;stemId=id;
   $('svt').textContent=ptitle(p);
   $('svm').textContent=grp(p.src)==='exam'?(p.src||''):[...new Set([p.exam,p.src])].filter(Boolean).join(' · ');
@@ -729,10 +732,12 @@ function openStem(id){
   else body.innerHTML='<p class="nostem">'+(grp(p.src)==='exam'?'아직 발문이 없어요. 기출 파일(hwp·pdf·사진)을 Claude에게 보내면 발문을 넣어 줘요. 수정에서 직접 넣어도 돼요.':'아직 발문이 저장되지 않았어요. 수정에서 발문을 넣을 수 있어요.')+'</p>';
   $('svans').textContent=p.ans||'–';fold('sva',false);
   $('svsol').innerHTML='';$('svsa').hidden=!(p.sol||p.idea);fold('svs',false);$('svt').classList.toggle('mono',/^\d+$/.test(ptitle(p)));
-  $('svo').hidden=false;setTimeout(()=>$('svx').focus(),30);
+  $('svo').hidden=false;const D=$('svo').firstElementChild;D.scrollTop=0;
+  if(sol&&!$('svsa').hidden){$('svs').click();if(!matchMedia('(min-width:1040px)').matches)setTimeout(()=>{D.scrollTop+=$('svsa').getBoundingClientRect().top-D.getBoundingClientRect().top-68;},280);}
+  setTimeout(()=>$('svx').focus({preventScroll:true}),30);
 }
 const FOLD={sva:'정답',svs:'풀이 과정'};
-function fold(id,on){const b=$(id);b.setAttribute('aria-expanded',String(on));b.textContent=FOLD[id]+(on?' 접기':' 보기');}
+function fold(id,on){const b=$(id);b.setAttribute('aria-expanded',String(on));b.textContent=FOLD[id]+(on?' 접기':' 보기');if(id==='svs')$('svo').firstElementChild.classList.toggle('two',on);}
 const isOpen=id=>$(id).getAttribute('aria-expanded')==='true';
 function closeStem(){$('svo').hidden=true;stemId=null;}
 $('svx').addEventListener('click',closeStem);
