@@ -167,6 +167,23 @@ dl{margin:0}dt{font-size:13px;color:var(--cap);font-weight:600;margin-top:4px}dd
 .edb{height:34px;margin:6px 0 10px}
 .empty{background:var(--soft);border:1px dashed var(--line2);border-radius:12px;padding:40px 24px;margin-top:16px;color:var(--cap);text-align:center}
 
+/* 난이도·연도 고르기 */
+.flt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.flt .seg button{padding:0 11px}
+.flt select{height:36px;border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:0 10px;font-size:14px;font-weight:600;color:var(--mut)}
+.flt select.on{background:var(--tint);border-color:#cfdcfb;color:var(--acc)}
+.gt{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;border:0;border-top:1px solid var(--line);background:none;padding:0 2px;font-size:14px;font-weight:600;color:var(--mut);text-align:left}
+.gt:hover{color:var(--ink)}
+.gt i{font:500 12px/1 var(--mono);color:var(--cap);flex:1}
+.gt::after{content:"";width:7px;height:7px;border:solid var(--cap);border-width:0 1.6px 1.6px 0;transform:rotate(45deg) translate(-2px,-2px);margin-right:4px;transition:transform .15s}
+.gt[aria-expanded=true]::after{transform:rotate(225deg) translate(-2px,-2px)}
+h3.gw{margin:8px 0 0}
+h3.gw+.cards{margin:6px 0 20px}
+@media(pointer:coarse){.flt .seg{height:42px}.flt select{height:42px;font-size:16px}}
+@media(max-width:560px){.paper .stbl th,.paper .stbl td{padding:6px 7px}.flt .seg{flex:1 1 100%}.flt .seg button{flex:1;justify-content:center;padding:0 3px;gap:4px;white-space:nowrap}.flt .seg button:first-child{flex:none;padding:0 9px}.flt select{flex:1}}
+.katex .mfrac{padding:0 .1em}.katex .mfrac .frac-line{width:calc(100% + .2em)!important;margin-left:-.1em}
+@media(min-resolution:2dppx){.katex .frac-line,.katex .overline .overline-line{min-height:.5px!important}}
+
 /* 바닥글·알림 */
 .foot{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;padding-bottom:36px;color:var(--cap);font-size:13px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .foot p{margin:0;flex:1 1 320px}
@@ -319,6 +336,7 @@ window.claude={use:async n=>{if(n!=='db')return null;
 <section class="listsec" aria-label="문항 목록">
   <div class="wrap">
     <div class="lh"><h2 id="lt">자작 문항</h2><span class="sub" id="ls"></span></div>
+    <div class="flt" id="flt"></div>
     <div id="list"></div>
   </div>
 </section>
@@ -400,7 +418,7 @@ for(const k of Object.keys(TAX)){
 
 const mem={get(k){try{return localStorage.getItem('gj-'+k);}catch(e){return null;}},set(k,v){try{localStorage.setItem('gj-'+k,v);}catch(e){}}};
 const MODE={own:'자작',exam:'기출'};
-const S={subj:mem.get('subj')==='m1'?'m1':'m2',f:mem.get('mode')==='own'?'own':'exam',sel:null,zoom:null,q:'',star:false,items:[],db:'wait',open:new Set(),ans:new Set(),scrolled:false};
+const S={subj:mem.get('subj')==='m1'?'m1':'m2',f:mem.get('mode')==='own'?'own':'exam',sel:null,zoom:null,q:'',star:false,items:[],db:'wait',open:new Set(),ans:new Set(),diff:0,year:0,yo:{},scrolled:false};
 let col=null,editing=null,W=1000,H=800,CXc=500,focusId=null;
 const $=id=>document.getElementById(id);
 const svg=$('map'),box=$('mapbox');
@@ -617,19 +635,36 @@ function groupOf(p){
   const m=String(p.title||'').match(/^[A-Z]·\d+\s+(.+)$/);if(m)return m[1];
   const I=IDX[S.subj],ti=I.type[p.type];return ti?I.unit[ti.unit].name:'기타';
 }
+const lvOf=p=>Math.max(1,Math.min(5,Math.round(+p.diff||1)));
+function drawFilter(arr){
+  const ex=S.f==='exam',Y=ex?[...new Set(arr.map(p=>held(p).y))].filter(Boolean).sort((a,b)=>b-a):[];
+  if(S.year&&ex&&!Y.includes(S.year))Y.push(S.year);
+  const y=p=>!ex||!S.year||held(p).y===S.year,n=v=>arr.filter(p=>y(p)&&(!v||lvOf(p)===v)).length;
+  const L=[1,2,3,4,5].filter(v=>v===S.diff||arr.some(p=>lvOf(p)===v));
+  $('flt').innerHTML=`<div class="seg" role="group" aria-label="난이도"><button type="button" data-lv="0" aria-pressed="${!S.diff}" aria-selected="${!S.diff}">난이도 전체</button>${L.map(v=>`<button type="button" data-lv="${v}" aria-pressed="${S.diff===v}" aria-selected="${S.diff===v}" aria-label="난이도 ${v}, ${n(v)}문항">${v}<i>${n(v)}</i></button>`).join('')}</div>${ex?`<select id="fyr" aria-label="시행년도"${S.year?' class="on"':''}><option value="0">시행년도 전체</option>${Y.map(v=>`<option value="${v}"${v===S.year?' selected':''}>${v}년 시행</option>`).join('')}</select>`:''}`;
+}
+$('flt').addEventListener('click',e=>{const b=e.target.closest('[data-lv]');if(!b)return;const v=+b.getAttribute('data-lv');S.diff=S.diff===v?0:v;renderList();const f=$('flt').querySelector(`[data-lv="${v}"]`);if(f)f.focus({preventScroll:true});});
+$('flt').addEventListener('change',e=>{if(e.target.id!=='fyr')return;S.year=+e.target.value;renderList();const f=$('fyr');if(f)f.focus({preventScroll:true});});
 function renderList(){
   const ps=pool(),R=related(ps);
   let arr=R?ps.filter(p=>R.has(p.id)):ps.slice();
   const q=S.q.trim().toLowerCase();
   if(q)arr=arr.filter(p=>[p.title,p.exam,srcLabel(p.exam),srcCode(p.exam),p.idea,p.sol,p.ans,p.stem].join(' ').toLowerCase().includes(q));
+  drawFilter(arr);
+  if(S.diff)arr=arr.filter(p=>lvOf(p)===S.diff);
+  if(S.year&&S.f==='exam')arr=arr.filter(p=>held(p).y===S.year);
   arr.sort(sortFn);
   const L=selLabel();
   $('lt').textContent=L?L[0]:TAX[S.subj].name+' '+MODE[S.f]+' 문항'+(S.star?' · 별표':'');
   $('ls').textContent=(L?MODE[S.f]+' · '+L[1]+' · ':'')+arr.length+'문항';
   $('clr').hidden=!S.sel;
   const G=new Map();for(const p of arr){const g=groupOf(p);if(!G.has(g))G.set(g,[]);G.get(g).push(p);}
-  let html=[...G].map(([g,a])=>`<h3 class="gh">${esc(g)}<i>${a.length}</i></h3><div class="cards">${a.map(card).join('')}</div>`).join('');
-  if(!arr.length)html=`<div class="empty">${S.db==='wait'?'문항을 불러오는 중이에요.':S.star&&!q&&!S.sel?`${TAX[S.subj].name} ${MODE[S.f]}에 별표한 문항이 없어요.`:q?'검색어에 맞는 문항이 없어요.':S.sel?`이 노드에 연결된 ${MODE[S.f]} 문항이 아직 없어요.`:`아직 ${MODE[S.f]} 문항이 없어요.`}</div>`;
+  // 기출은 고른 조건이 없을 때 최근 두 해만 펼쳐 둔다
+  const fold=S.f==='exam'&&!q&&!S.sel&&!S.diff&&!S.year;let gi=0;
+  let html=[...G].map(([g,a])=>{const k=S.subj+g,op=k in S.yo?S.yo[k]:gi<2;gi++;
+    if(!fold)return `<h3 class="gh">${esc(g)}<i>${a.length}</i></h3><div class="cards">${a.map(card).join('')}</div>`;
+    return `<h3 class="gw"><button type="button" class="gt" data-g="${esc(k)}" aria-expanded="${op}">${esc(g)}<i>${a.length}</i></button></h3>${op?`<div class="cards">${a.map(card).join('')}</div>`:''}`;}).join('');
+  if(!arr.length)html=`<div class="empty">${S.db==='wait'?'문항을 불러오는 중이에요.':S.star&&!q&&!S.sel?`${TAX[S.subj].name} ${MODE[S.f]}에 별표한 문항이 없어요.`:q&&!S.diff&&!S.year?'검색어에 맞는 문항이 없어요.':S.diff||S.year?'고른 조건에 맞는 문항이 없어요. 난이도나 연도를 바꿔 보세요.':S.sel?`이 노드에 연결된 ${MODE[S.f]} 문항이 아직 없어요.`:`아직 ${MODE[S.f]} 문항이 없어요.`}</div>`;
   $('list').innerHTML=html;
   for(const d of $('list').querySelectorAll('details[open]'))typeset(d);
 }
@@ -648,13 +683,13 @@ $('subj').addEventListener('click',e=>{
   const b=e.target.closest('[data-s]');if(!b||b.getAttribute('data-s')===S.subj)return;
   S.subj=b.getAttribute('data-s');mem.set('subj',S.subj);S.sel=null;S.scrolled=false;render();
 });
-function setMode(f){if(f===S.f)return;S.f=f;mem.set('mode',f);S.sel=null;S.scrolled=false;if(f==='exam')S.star=false;$('mapd').open=false;}
+function setMode(f){if(f===S.f)return;S.f=f;mem.set('mode',f);S.sel=null;S.diff=0;S.year=0;S.scrolled=false;if(f==='exam')S.star=false;$('mapd').open=false;}
 $('srcf').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){setMode(b.getAttribute('data-f'));render();}});
 $('stf').addEventListener('click',()=>{S.star=!S.star;S.sel=null;render();});
 $('clr').addEventListener('click',()=>{S.sel=null;render();});
 let qt=null;$('q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{S.q=e.target.value;renderList();},120);});
 $('list').addEventListener('toggle',e=>{const d=e.target;if(d.tagName!=='DETAILS')return;const id=d.getAttribute('data-id');if(d.open){S.open.add(id);typeset(d);}else S.open.delete(id);},true);
-$('list').addEventListener('click',e=>{const an=e.target.closest('[data-ans]');if(an){const id=an.getAttribute('data-ans'),p=S.items.find(x=>x&&x.id===id),on=!S.ans.has(id);if(!p)return;on?S.ans.add(id):S.ans.delete(id);an.setAttribute('aria-expanded',String(on));an.textContent=on?'답 '+(p.ans||'–'):'답 보기';return;}const st=e.target.closest('[data-stem]');if(st){openStem(st.getAttribute('data-stem'));return;}const b=e.target.closest('[data-edit]');if(b)openForm(b.getAttribute('data-edit'));});
+$('list').addEventListener('click',e=>{const gt=e.target.closest('[data-g]');if(gt){const k=gt.getAttribute('data-g');S.yo[k]=gt.getAttribute('aria-expanded')!=='true';renderList();for(const x of $('list').querySelectorAll('[data-g]'))if(x.getAttribute('data-g')===k)x.focus({preventScroll:true});return;}const an=e.target.closest('[data-ans]');if(an){const id=an.getAttribute('data-ans'),p=S.items.find(x=>x&&x.id===id),on=!S.ans.has(id);if(!p)return;on?S.ans.add(id):S.ans.delete(id);an.setAttribute('aria-expanded',String(on));an.textContent=on?'답 '+(p.ans||'–'):'답 보기';return;}const st=e.target.closest('[data-stem]');if(st){openStem(st.getAttribute('data-stem'));return;}const b=e.target.closest('[data-edit]');if(b)openForm(b.getAttribute('data-edit'));});
 let stemId=null;
 function bld(h){return h.replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');}
 function stemHTML(src){
@@ -668,7 +703,7 @@ function stemHTML(src){
   return blocks.map(b=>{const ls=b.split('\n').filter(l=>l.trim()!=='');
     if(ls.length&&ls.every(l=>/^\s*>/.test(l))){const ps=ls.map(l=>l.replace(/^\s*>\s?/,''));const m=ps[0].match(/^\[(.+)\]$/);if(m)return '<div class="box2"><div class="bt">'+esc(m[1])+'</div>'+ps.slice(1).map(l=>'<p>'+bld(esc(l))+'</p>').join('')+'</div>';return '<div class="box">'+ps.map(l=>'<p>'+esc(l)+'</p>').join('')+'</div>';}
     if(ls.length===1){const m=ls[0].match(/^\s*\[\[(.+)\]\]\s*$/);if(m)return /^정답/.test(m[1])?'<p class="sans">'+esc(m[1])+'</p>':'<p class="stag"><span>'+esc(m[1])+'</span></p>';}
-    if(ls.length&&/^\s*①/.test(ls[0]))return '<p class="chs">'+ls.join(' ').split(/(?=[①②③④⑤])/).map(c=>'<span>'+esc(c.trim())+'</span>').join('')+'</p>';
+    if(ls.length&&/^\s*①/.test(ls[0])&&/⑤/.test(ls.join('')))return '<p class="chs">'+ls.join(' ').split(/(?=[①②③④⑤])/).map(c=>'<span>'+esc(c.trim())+'</span>').join('')+'</p>';
     if(ls.length===1&&/^\s*!\[[^\]]*\]\([^)]+\)\s*$/.test(ls[0])){const m=ls[0].match(/!\[([^\]]*)\]\(([^)]+)\)/);return '<img class="sfig" alt="'+esc(m[1]||'그래프')+'" src="'+esc(m[2])+'">';}
     if(ls.length>1&&ls.every(l=>/^\s*\|/.test(l))){const rows=ls.filter(l=>!/^\s*\|[\s\-:|]+\|\s*$/.test(l)).map(l=>cells(l).map(c=>esc(c.trim())));
       return '<div class="stw"><table class="stbl">'+rows.map((r,i)=>'<tr>'+r.map(c=>i?'<td>'+c+'</td>':'<th>'+c+'</th>').join('')+'</tr>').join('')+'</table></div>';}
@@ -688,7 +723,7 @@ window.addEventListener('resize',()=>{for(const e of document.querySelectorAll('
 function openStem(id){
   const p=S.items.find(x=>x.id===id);if(!p)return;stemId=id;
   $('svt').textContent=ptitle(p);
-  $('svm').textContent=grp(p.src)==='exam'?(p.src||''):[p.exam,p.src].filter(Boolean).join(' · ');
+  $('svm').textContent=grp(p.src)==='exam'?(p.src||''):[...new Set([p.exam,p.src])].filter(Boolean).join(' · ');
   const body=$('svb');
   if(p.stem||p.fig){let h=p.stem?stemHTML(p.stem):'';if(p.fig){const im='<a href="'+esc(p.fig)+'" target="_blank" rel="noopener"><img alt="문항 그림" src="'+esc(p.fig)+'"></a>';const k=h.lastIndexOf('<p class="chs">');h=k>=0?h.slice(0,k)+im+h.slice(k):h+im;}body.innerHTML='<div class="paper'+(p.stem?'':' scan')+'">'+h+'</div>';typeset(body);}
   else body.innerHTML='<p class="nostem">'+(grp(p.src)==='exam'?'아직 발문이 없어요. 기출 파일(hwp·pdf·사진)을 Claude에게 보내면 발문을 넣어 줘요. 수정에서 직접 넣어도 돼요.':'아직 발문이 저장되지 않았어요. 수정에서 발문을 넣을 수 있어요.')+'</p>';
