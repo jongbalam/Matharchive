@@ -416,6 +416,8 @@ function held(p){const e=String(p.exam||''),no=+((e.match(/(\d+)번?\s*(\(.*\))?
  if(!m)return {y:0,m:0,no};const h=HELD[m[1]+m[2]];if(h)return {y:h[0],m:h[1],no};
  return {y:{'6월':1,'9월':1,'수능':1}[m[2]]?m[1]-1:0,m:{'6월':6,'9월':9,'수능':11}[m[2]]||0,no};}
 const ptitle=p=>grp(p.src)==='exam'?srcLabel(p.exam):(p.title||'(제목 없음)');
+// 카드에서는 묶음 제목에 단원이 있으니 번호만 쓴다
+const ctitle=p=>{const t=ptitle(p),m=grp(p.src)==='own'&&t.match(/^([A-Z]·\d+)\s+.+$/);return m?m[1]:t;};
 const ctx=document.createElement('canvas').getContext('2d');
 const tw=(t,sz,wt)=>{ctx.font=`${wt} ${sz}px ${FONT}`;return ctx.measureText(t).width;};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
@@ -607,7 +609,7 @@ function more(p){
 const draft=p=>p.status&&p.status!=='정리 완료'?`<span class="bd ${p.status==='보류'?'hold':'st'}">${esc(p.status)}</span>`:'';
 function card(p){
   return `<article class="pc" data-id="${esc(p.id)}">${p.fig?`<button class="shot" data-stem="${esc(p.id)}" aria-label="${esc(ptitle(p))} 발문 보기"><img loading="lazy" alt="" src="${esc(p.fig)}"></button>`:`<button class="shot no" data-stem="${esc(p.id)}">${p.stem?'발문 보기':'아직 발문이 없어요'}</button>`}
-<div class="in"><div class="hl"><h4${/^\d+$/.test(ptitle(p))?' class="mono"':''}><button class="stl" data-stem="${esc(p.id)}">${esc(ptitle(p))}</button></h4><button class="an" data-ans="${esc(p.id)}" aria-expanded="${S.ans.has(p.id)}">${S.ans.has(p.id)?'답 '+esc(p.ans||'–'):'답 보기'}</button>${p.star?`<span class="sb" role="img" aria-label="대표 문항" title="대표 문항"><svg class="sic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1.1 6.3L12 17.4l-5.6 3 1.1-6.3L3 9.7l6.2-.9z"/></svg></span>`:''}</div>
+<div class="in"><div class="hl"><h4${/^\d+$/.test(ptitle(p))?' class="mono"':''}><button class="stl" data-stem="${esc(p.id)}" aria-label="${esc(ptitle(p))}">${esc(ctitle(p))}</button></h4><button class="an" data-ans="${esc(p.id)}" aria-expanded="${S.ans.has(p.id)}">${S.ans.has(p.id)?'답 '+esc(p.ans||'–'):'답 보기'}</button>${p.star?`<span class="sb" role="img" aria-label="대표 문항" title="대표 문항"><svg class="sic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1.1 6.3L12 17.4l-5.6 3 1.1-6.3L3 9.7l6.2-.9z"/></svg></span>`:''}</div>
 <div class="tg">${p.src?`<span class="bd ${SRCB[p.src]||''}">${esc(p.src)}</span>`:''}${level(p)}${TYPEC(p)}${draft(p)}</div>${more(p)}</div></article>`;
 }
 function groupOf(p){
