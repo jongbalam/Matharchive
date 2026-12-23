@@ -283,7 +283,7 @@ dd{margin:0;font-size:15px;line-height:1.6;overflow-wrap:anywhere}
 @media(max-width:480px){.modes button{grid-template-columns:minmax(0,1fr) auto;padding:14px 14px}.modes b{grid-row:1;grid-column:2;margin:0;font-size:26px}.modes small{grid-row:2;grid-column:1/3}.modes .ml{align-self:center}}
 </style>
 <footer class="wrap foot">
-  <p>제목이나 그림을 누르면 발문이 떠요. ‘검토’는 직접 검증한 문항과 외부 해설을 요약한 문항을 구분해요. 기출문제의 저작권은 한국교육과정평가원에 있어요.</p>
+  <p>제목이나 그림을 누르면 발문이 떠요. 기출문제의 저작권은 한국교육과정평가원에 있어요.</p>
   <button id="cpy">JSON 복사</button>
 </footer>
 
@@ -540,8 +540,7 @@ const TYPEC=p=>{const I=IDX[S.subj],ti=I.type[p.type];return ti?`<span class="ty
 function devText(p){const I=IDX[S.subj];return devList(p).map(d=>I.leaf[d]?I.leaf[d].label:(I.stage[d]?I.stage[d].name:'')).filter(Boolean).join(', ');}
 function level(p){const n=Math.max(0,Math.min(5,Math.round(+p.diff||0)));return `<span class="df" role="img" aria-label="난이도 5 중 ${n}">${[1,2,3,4,5].map(i=>`<s class="${i<=n?'f':''}"></s>`).join('')}</span>`;}
 function more(p){
-  const q=(p.qual===null||p.qual===undefined||p.qual==='')?'':`퀄리티 ${esc(p.qual)}/10 · `;
-  return `<details data-id="${esc(p.id)}"${S.open.has(p.id)?' open':''}><summary>풀이 과정</summary>${p.sol?`<div class="paper sol">${stemHTML(p.sol)}</div>`:`<dl>${row('풀이 요약',p.idea)}</dl>`}<p class="meta">${q}${esc(p.review||'미검토')} · ${esc(p.status||'')}</p><button class="edb" data-edit="${esc(p.id)}">수정</button></details>`;
+  return `<details data-id="${esc(p.id)}"${S.open.has(p.id)?' open':''}><summary>풀이 과정</summary>${p.sol?`<div class="paper sol">${stemHTML(p.sol)}</div>`:`<dl>${row('풀이 요약',p.idea)}</dl>`}<button class="edb" data-edit="${esc(p.id)}">수정</button></details>`;
 }
 const draft=p=>p.status&&p.status!=='정리 완료'?`<span class="dr">${esc(p.status)}</span>`:'';
 function card(p){
