@@ -106,6 +106,24 @@ button{cursor:pointer}
 #map .pl circle{fill:var(--paper);stroke:var(--line)}
 #map .pl text{fill:var(--cap);font-size:14px;font-weight:600}
 
+/* 휴대폰용 유형 고르기 */
+.mpk{display:none;border-top:1px solid var(--line);padding:12px 14px 14px}
+.mpk .seg{display:flex;height:42px}
+.mpk .seg button{flex:1;justify-content:center}
+.mpg{margin-top:14px}
+.mpg .opts{display:flex;flex-wrap:wrap;gap:7px;margin-top:7px}
+.mpk .c1,.mpk .c2{--c:var(--ink);display:inline-flex;align-items:center;gap:7px;border-radius:8px;font-size:14px;line-height:1.3;text-align:left}
+.mpk .c1{border:0;background:none;padding:4px 0;min-height:36px;font-weight:700;color:var(--c)}
+.mpk .c1 small{font-size:13px;font-weight:400;color:var(--cap)}
+.mpk .c2{border:1px solid var(--line);background:var(--paper);min-height:42px;padding:6px 11px;color:var(--ink)}
+.mpk i{font:500 12px/1 var(--mono);color:var(--cap)}
+.mpk .c2[aria-pressed=true]{background:var(--tint);border-color:var(--acc);color:var(--acc);font-weight:600}
+.mpk .c1[aria-pressed=true]{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+.mpk [disabled]{opacity:.42;cursor:default}
+.mpgo{position:sticky;bottom:10px;display:flex;gap:8px;margin-top:14px}
+.mpgo .go{flex:1;height:44px;border:0;border-radius:8px;background:var(--acc);color:var(--accink);font-size:15px;font-weight:600}.mpgo .clr{height:44px}
+@media(max-width:720px){.mapw{display:none}.mpk{display:block}}
+
 /* 문항 카드 */
 .listsec{padding:32px 0 16px;scroll-margin-top:56px}
 .lh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
@@ -127,7 +145,9 @@ button{cursor:pointer}
 .stl{all:unset;cursor:pointer;border-radius:4px}
 .stl:hover{color:var(--acc)}
 .stl:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.an{font-size:13.5px;color:var(--mut);white-space:nowrap}
+.an{border:1px solid var(--line);background:var(--paper);border-radius:7px;height:28px;padding:0 9px;font-size:13px;font-weight:600;color:var(--mut);white-space:nowrap}
+.an:hover{background:var(--hov);border-color:var(--line2);color:var(--ink)}
+.an[aria-expanded=true]{background:var(--tint);border-color:#cfdcfb;color:var(--acc)}
 .sb{color:var(--star);display:grid;place-items:center;flex:none}
 .sb .sic{width:18px;height:18px}
 .tg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -246,7 +266,7 @@ dl{margin:0}dt{font-size:13px;color:var(--cap);font-weight:600;margin-top:4px}dd
 .pc .paper.sol{border:0;padding:0 0 4px}
 .paper.sol .sh{color:var(--ink);font-weight:700}
 
-@media(max-width:560px){.g2{grid-template-columns:minmax(0,1fr)}.bar input{order:9;flex-basis:180px}#cpy{order:10}.dlg{padding:0 16px 16px}.dh{margin:0 -16px;padding:8px 8px 8px 16px}.fa{bottom:-16px;margin:0 -16px -16px;padding:12px 16px}.paper{padding:14px}.hint{display:none}.bar{gap:8px}}
+@media(max-width:560px){.g2{grid-template-columns:minmax(0,1fr)}.bar input{order:9;flex-basis:100%}#cpy{order:10}.dlg{padding:0 16px 16px}.dh{margin:0 -16px;padding:8px 8px 8px 16px}.fa{bottom:-16px;margin:0 -16px -16px;padding:12px 16px}.paper{padding:14px}.hint{display:none}.bar{gap:8px}}
 @media(max-width:560px),(max-height:560px){.tools{position:static}}
 @media(pointer:coarse){.add,.stf,.clr,.edb,.bar input,.seg{height:42px}.zoom button{height:40px;min-width:42px}.x{width:44px;height:44px}.bar input,.dlg input,.dlg select,.dlg textarea{font-size:16px}.rs span,.dlg .ck{min-height:40px}.pc details summary{min-height:44px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -291,6 +311,7 @@ window.claude={use:async n=>{if(n!=='db')return null;
       <div class="mapw"><div class="mapbox" id="mapbox"><svg id="map" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="풀이 장치와 단원·유형을 잇는 지도"></svg></div>
         <span class="hint" id="hint">노드를 누르면 연결된 문항만 아래에 남아요.</span><div class="zoom"><button id="zout" aria-label="축소">−</button><button id="zfit">맞춤</button><button id="zin" aria-label="확대">+</button></div>
       </div>
+      <div class="mpk" id="mpk"></div>
     </details>
   </div>
 </section>
@@ -379,14 +400,21 @@ for(const k of Object.keys(TAX)){
 
 const mem={get(k){try{return localStorage.getItem('gj-'+k);}catch(e){return null;}},set(k,v){try{localStorage.setItem('gj-'+k,v);}catch(e){}}};
 const MODE={own:'자작',exam:'기출'};
-const S={subj:mem.get('subj')==='m1'?'m1':'m2',f:mem.get('mode')==='own'?'own':'exam',sel:null,zoom:null,q:'',star:false,items:[],db:'wait',open:new Set(),scrolled:false};
+const S={subj:mem.get('subj')==='m1'?'m1':'m2',f:mem.get('mode')==='own'?'own':'exam',sel:null,zoom:null,q:'',star:false,items:[],db:'wait',open:new Set(),ans:new Set(),scrolled:false};
 let col=null,editing=null,W=1000,H=800,CXc=500,focusId=null;
 const $=id=>document.getElementById(id);
 const svg=$('map'),box=$('mapbox');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const grp=s=>(s==='평가원'||s==='학평')?'exam':'own';
-function srcLabel(e){e=String(e||'').trim();let m=e.match(/^20(\d\d)\s*(6월|9월|수능)\s*(\d+)$/);if(m)return m[1]+{'6월':'06','9월':'09','수능':'11'}[m[2]]+m[3].padStart(2,'0');
- m=e.match(/^(20\d\d)\s*예시\s*(\d+)$/);if(m)return `${m[1]}학년도 예시문항 ${m[2]}번`;return e||'출처 미상';}
+function srcLabel(e){e=String(e||'').trim();let m=e.match(/^(20\d\d)\s*(6월|9월|수능)\s*(\d+)$/);if(m)return `${m[1]}학년도 ${m[2]==='수능'?'수능':m[2]+' 모평'} ${+m[3]}번`;
+ m=e.match(/^(20\d\d)\s*예시\s*(\d+)$/);if(m)return `${m[1]}학년도 예시문항 ${+m[2]}번`;return e||'출처 미상';}
+// 271121 같은 줄임 번호로도 검색되게 한다
+function srcCode(e){const m=String(e||'').trim().match(/^20(\d\d)\s*(6월|9월|수능)\s*(\d+)$/);return m?m[1]+{'6월':'06','9월':'09','수능':'11'}[m[2]]+m[3].padStart(2,'0'):'';}
+// 시행(공개)한 해와 달: 모평·수능은 학년도보다 한 해 앞서 치른다
+const HELD={'2028예시':[2025,4],'2022예시':[2020,5],'2014예비':[2012,5]};
+function held(p){const e=String(p.exam||''),no=+((e.match(/(\d+)번?\s*(\(.*\))?$/)||[])[1]||0),m=e.match(/^(20\d\d)(?:학년도)?\s*(6월|9월|수능|예시|예비)/);
+ if(!m)return {y:0,m:0,no};const h=HELD[m[1]+m[2]];if(h)return {y:h[0],m:h[1],no};
+ return {y:{'6월':1,'9월':1,'수능':1}[m[2]]?m[1]-1:0,m:{'6월':6,'9월':9,'수능':11}[m[2]]||0,no};}
 const ptitle=p=>grp(p.src)==='exam'?srcLabel(p.exam):(p.title||'(제목 없음)');
 const ctx=document.createElement('canvas').getContext('2d');
 const tw=(t,sz,wt)=>{ctx.font=`${wt} ${sz}px ${FONT}`;return ctx.measureText(t).width;};
@@ -515,6 +543,23 @@ function draw(){
   if(focusId){const el=svg.querySelector(`[data-id="${focusId}"],[data-add="${focusId}"]`);if(el)el.focus({preventScroll:true});focusId=null;}
 }
 
+let mtab='u';
+function drawPick(){
+  const T=TAX[S.subj],ps=pool(),C=counts(ps),R=related(ps),n=id=>C[id]||0,on=(k,id)=>!!isSame(k,id);
+  const chip=(c,k,id,lb,st)=>`<button type="button" class="${c}" data-pk="${k}" data-id="${id}" aria-pressed="${on(k,id)}"${n(id)?'':' disabled'}${st||''}>${lb}<i>${n(id)}</i></button>`;
+  const G=mtab==='u'?T.units.map(u=>`<div class="mpg">${chip('c1','u',u.id,esc(u.name),` style="--c:var(--${u.c})"`)}<div class="opts">${u.types.map(([id,lb])=>chip('c2','t',id,esc(lb))).join('')}</div></div>`)
+    :T.stages.map(s=>`<div class="mpg">${chip('c1','s',s.id,`${esc(s.name)}<small>${esc(s.sub)}</small>`)}<div class="opts">${s.leaves.map(([id,lb])=>chip('c2','l',id,esc(lb))).join('')}</div></div>`);
+  $('mpk').innerHTML=`<div class="seg" role="tablist" aria-label="고르는 기준"><button type="button" role="tab" data-mt="u" aria-selected="${mtab==='u'}">단원·유형</button><button type="button" role="tab" data-mt="s" aria-selected="${mtab==='s'}">풀이 장치</button></div>${G.join('')}${R?`<div class="mpgo"><button type="button" class="go" data-go>${R.size}문항 보기</button><button type="button" class="clr" data-off>선택 해제</button></div>`:''}`;
+}
+$('mpk').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const g=a=>b.getAttribute(a);let q;
+  if(g('data-mt')){mtab=g('data-mt');drawPick();q=`[data-mt="${mtab}"]`;}
+  else if(b.hasAttribute('data-go')){$('mapd').open=false;document.querySelector('.listsec').scrollIntoView();return;}
+  else if(b.hasAttribute('data-off')){S.sel=null;render();q='[data-mt][aria-selected=true]';}
+  else{pick(g('data-pk'),g('data-id'));q=`[data-id="${g('data-id')}"]`;}
+  const f=$('mpk').querySelector(q);if(f)f.focus({preventScroll:true});
+});
+
 function fit(){return Math.min(1.15,(box.clientWidth-2)/W);}
 function applyZoom(){
   if(!box.clientWidth)return;
@@ -550,7 +595,7 @@ function selLabel(){
   if(k==='t')return [I.type[id].num+' '+I.type[id].label,I.unit[I.type[id].unit].name];
   return null;
 }
-function sortFn(a,b){const ga=grp(a.src),gb=grp(b.src);if(ga!==gb)return ga==='own'?-1:1;return String(b.ord||'').localeCompare(String(a.ord||''));}
+function sortFn(a,b){if(S.f==='exam'){const x=held(a),y=held(b);return y.y-x.y||y.m-x.m||x.no-y.no;}const ga=grp(a.src),gb=grp(b.src);if(ga!==gb)return ga==='own'?-1:1;return String(b.ord||'').localeCompare(String(a.ord||''));}
 function row(t,v){return v?`<dt>${t}</dt><dd>${esc(v)}</dd>`:'';}
 const TYPEC=p=>{const I=IDX[S.subj],ti=I.type[p.type];return ti?`<span class="bd" style="--b:var(--${I.unit[ti.unit].c})">${esc(ti.label)}</span>`:'';};
 function devText(p){const I=IDX[S.subj];return devList(p).map(d=>I.leaf[d]?I.leaf[d].label:(I.stage[d]?I.stage[d].name:'')).filter(Boolean).join(', ');}
@@ -562,11 +607,11 @@ function more(p){
 const draft=p=>p.status&&p.status!=='정리 완료'?`<span class="bd ${p.status==='보류'?'hold':'st'}">${esc(p.status)}</span>`:'';
 function card(p){
   return `<article class="pc" data-id="${esc(p.id)}">${p.fig?`<button class="shot" data-stem="${esc(p.id)}" aria-label="${esc(ptitle(p))} 발문 보기"><img loading="lazy" alt="" src="${esc(p.fig)}"></button>`:`<button class="shot no" data-stem="${esc(p.id)}">${p.stem?'발문 보기':'아직 발문이 없어요'}</button>`}
-<div class="in"><div class="hl"><h4${/^\d+$/.test(ptitle(p))?' class="mono"':''}><button class="stl" data-stem="${esc(p.id)}">${esc(ptitle(p))}</button></h4><span class="an">답 ${esc(p.ans||'–')}</span>${p.star?`<span class="sb" role="img" aria-label="대표 문항" title="대표 문항"><svg class="sic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1.1 6.3L12 17.4l-5.6 3 1.1-6.3L3 9.7l6.2-.9z"/></svg></span>`:''}</div>
+<div class="in"><div class="hl"><h4${/^\d+$/.test(ptitle(p))?' class="mono"':''}><button class="stl" data-stem="${esc(p.id)}">${esc(ptitle(p))}</button></h4><button class="an" data-ans="${esc(p.id)}" aria-expanded="${S.ans.has(p.id)}">${S.ans.has(p.id)?'답 '+esc(p.ans||'–'):'답 보기'}</button>${p.star?`<span class="sb" role="img" aria-label="대표 문항" title="대표 문항"><svg class="sic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1.1 6.3L12 17.4l-5.6 3 1.1-6.3L3 9.7l6.2-.9z"/></svg></span>`:''}</div>
 <div class="tg">${p.src?`<span class="bd ${SRCB[p.src]||''}">${esc(p.src)}</span>`:''}${level(p)}${TYPEC(p)}${draft(p)}</div>${more(p)}</div></article>`;
 }
 function groupOf(p){
-  if(S.f==='exam'){const m=String(p.exam||'').match(/^(20\d\d)/);return m?m[1]+'학년도':'학평·기타';}
+  if(S.f==='exam'){const y=held(p).y;return y?y+'년 시행':'시행년도 미확인';}
   const m=String(p.title||'').match(/^[A-Z]·\d+\s+(.+)$/);if(m)return m[1];
   const I=IDX[S.subj],ti=I.type[p.type];return ti?I.unit[ti.unit].name:'기타';
 }
@@ -574,7 +619,7 @@ function renderList(){
   const ps=pool(),R=related(ps);
   let arr=R?ps.filter(p=>R.has(p.id)):ps.slice();
   const q=S.q.trim().toLowerCase();
-  if(q)arr=arr.filter(p=>[p.title,p.exam,srcLabel(p.exam),p.idea,p.sol,p.ans,p.stem].join(' ').toLowerCase().includes(q));
+  if(q)arr=arr.filter(p=>[p.title,p.exam,srcLabel(p.exam),srcCode(p.exam),p.idea,p.sol,p.ans,p.stem].join(' ').toLowerCase().includes(q));
   arr.sort(sortFn);
   const L=selLabel();
   $('lt').textContent=L?L[0]:TAX[S.subj].name+' '+MODE[S.f]+' 문항'+(S.star?' · 별표':'');
@@ -587,29 +632,27 @@ function renderList(){
   for(const d of $('list').querySelectorAll('details[open]'))typeset(d);
 }
 function renderStats(){
-  const n=(f,s)=>S.items.filter(p=>p&&grp(p.src)===f&&(!s||p.subj===s)&&(!S.star||p.star)).length,ready=S.items.length>0||S.db==='ok';
+  const n=(f,s)=>S.items.filter(p=>p&&grp(p.src)===f&&(!s||p.subj===s)&&(!S.star||f!=='own'||p.star)).length,ready=S.items.length>0||S.db==='ok';
   for(const f of ['own','exam']){$('n'+f).textContent=ready?n(f):'–';if(ready)$('s'+f).textContent=`수학Ⅰ ${n(f,'m1')} · 수학Ⅱ ${n(f,'m2')}`;}
   for(const b of $('subj').querySelectorAll('[data-s]')){b.setAttribute('aria-selected',String(b.getAttribute('data-s')===S.subj));b.querySelector('i').textContent=ready?n(S.f,b.getAttribute('data-s')):'';}
   for(const b of $('srcf').querySelectorAll('[data-f]'))b.setAttribute('aria-selected',String(b.getAttribute('data-f')===S.f));
   document.body.dataset.mode=S.f;
-  $('stf').setAttribute('aria-pressed',String(S.star));$('stn').textContent=ready?S.items.filter(p=>p&&p.star).length:'';
+  $('stf').setAttribute('aria-pressed',String(S.star));$('stf').hidden=S.f!=='own';$('stn').textContent=ready?S.items.filter(p=>p&&p.star&&p.subj===S.subj&&grp(p.src)==='own').length:'';
   $('stats').textContent={none:'이 보기에서는 데이터베이스를 쓸 수 없어 문항이 보이지 않아요.',err:'문항을 불러오지 못했어요. 페이지를 다시 열어 주세요.',wait:'문항 불러오는 중…',slow:'최신 데이터를 아직 받지 못했어요.'}[S.db]||'';
 }
-function syncMap(){const m=mem.get('map-'+S.f);$('mapd').open=m==null?S.f==='exam':m==='1';}
-function render(){draw();renderList();renderStats();}
+function render(){draw();drawPick();renderList();renderStats();}
 
 $('subj').addEventListener('click',e=>{
   const b=e.target.closest('[data-s]');if(!b||b.getAttribute('data-s')===S.subj)return;
   S.subj=b.getAttribute('data-s');mem.set('subj',S.subj);S.sel=null;S.scrolled=false;render();
 });
-function setMode(f){if(f===S.f)return;S.f=f;mem.set('mode',f);S.sel=null;S.scrolled=false;syncMap();}
+function setMode(f){if(f===S.f)return;S.f=f;mem.set('mode',f);S.sel=null;S.scrolled=false;if(f==='exam')S.star=false;$('mapd').open=false;}
 $('srcf').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){setMode(b.getAttribute('data-f'));render();}});
-$('mapd').querySelector('summary').addEventListener('click',()=>{mem.set('map-'+S.f,$('mapd').open?'0':'1');});
 $('stf').addEventListener('click',()=>{S.star=!S.star;S.sel=null;render();});
 $('clr').addEventListener('click',()=>{S.sel=null;render();});
 let qt=null;$('q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{S.q=e.target.value;renderList();},120);});
 $('list').addEventListener('toggle',e=>{const d=e.target;if(d.tagName!=='DETAILS')return;const id=d.getAttribute('data-id');if(d.open){S.open.add(id);typeset(d);}else S.open.delete(id);},true);
-$('list').addEventListener('click',e=>{const st=e.target.closest('[data-stem]');if(st){openStem(st.getAttribute('data-stem'));return;}const b=e.target.closest('[data-edit]');if(b)openForm(b.getAttribute('data-edit'));});
+$('list').addEventListener('click',e=>{const an=e.target.closest('[data-ans]');if(an){const id=an.getAttribute('data-ans'),p=S.items.find(x=>x&&x.id===id),on=!S.ans.has(id);if(!p)return;on?S.ans.add(id):S.ans.delete(id);an.setAttribute('aria-expanded',String(on));an.textContent=on?'답 '+(p.ans||'–'):'답 보기';return;}const st=e.target.closest('[data-stem]');if(st){openStem(st.getAttribute('data-stem'));return;}const b=e.target.closest('[data-edit]');if(b)openForm(b.getAttribute('data-edit'));});
 let stemId=null;
 function bld(h){return h.replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');}
 function stemHTML(src){
@@ -747,7 +790,7 @@ if(hot&&hot.snapshot)hot.snapshot(()=>({f:S.f,subj:S.subj,q:S.q,form:ovl.hidden?
 let back=null;
 function start(d){
   if(d&&d.f){S.f=d.f==='exam'?'exam':'own';S.subj=d.subj==='m1'?'m1':'m2';S.q=d.q||'';$('q').value=S.q;back=d.form||null;}
-  syncMap();render();
+  render();
 }
 function reopen(){
   if(!back||(back.id&&!S.items.some(x=>x.id===back.id)))return;const b=back;back=null;openForm(b.id||null);
