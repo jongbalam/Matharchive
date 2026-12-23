@@ -541,8 +541,7 @@ function devText(p){const I=IDX[S.subj];return devList(p).map(d=>I.leaf[d]?I.lea
 function level(p){const n=Math.max(0,Math.min(5,Math.round(+p.diff||0)));return `<span class="df" role="img" aria-label="난이도 5 중 ${n}">${[1,2,3,4,5].map(i=>`<s class="${i<=n?'f':''}"></s>`).join('')}</span>`;}
 function more(p){
   const q=(p.qual===null||p.qual===undefined||p.qual==='')?'':`퀄리티 ${esc(p.qual)}/10 · `;
-  return `<details data-id="${esc(p.id)}"${S.open.has(p.id)?' open':''}><summary>풀이 과정</summary>${p.sol?`<div class="paper sol">${stemHTML(p.sol)}</div>`:`<dl>${row('풀이 요약',p.idea)}</dl>`}<dl>${row('풀이 장치',devText(p))}${row('함정',p.trap)}${row('평가·메모',p.note)}</dl>
-<p class="meta">${q}${esc(p.review||'미검토')} · ${esc(p.status||'')}</p><button class="edb" data-edit="${esc(p.id)}">수정</button></details>`;
+  return `<details data-id="${esc(p.id)}"${S.open.has(p.id)?' open':''}><summary>풀이 과정</summary>${p.sol?`<div class="paper sol">${stemHTML(p.sol)}</div>`:`<dl>${row('풀이 요약',p.idea)}</dl>`}<p class="meta">${q}${esc(p.review||'미검토')} · ${esc(p.status||'')}</p><button class="edb" data-edit="${esc(p.id)}">수정</button></details>`;
 }
 const draft=p=>p.status&&p.status!=='정리 완료'?`<span class="dr">${esc(p.status)}</span>`:'';
 function card(p){
@@ -559,7 +558,7 @@ function renderList(){
   const ps=pool(),R=related(ps);
   let arr=R?ps.filter(p=>R.has(p.id)):ps.slice();
   const q=S.q.trim().toLowerCase();
-  if(q)arr=arr.filter(p=>[p.title,p.exam,srcLabel(p.exam),p.idea,p.sol,p.note,p.ans,p.stem].join(' ').toLowerCase().includes(q));
+  if(q)arr=arr.filter(p=>[p.title,p.exam,srcLabel(p.exam),p.idea,p.sol,p.ans,p.stem].join(' ').toLowerCase().includes(q));
   arr.sort(sortFn);
   const L=selLabel();
   $('lt').textContent=L?L[0]:TAX[S.subj].name+' '+MODE[S.f]+' 문항'+(S.star?' · 별표':'');
