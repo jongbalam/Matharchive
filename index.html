@@ -231,8 +231,8 @@ dl{margin:0}dt{font-size:13px;color:var(--cap);font-weight:600;margin-top:4px}dd
 .paper.sol .sh{font-size:15px;font-weight:600;margin:14px 0 6px;color:#1a3a6b}
 .paper.sol .sh:first-child{margin-top:0}
 .paper .stw{overflow-x:auto;margin:6px 0 12px}
-.paper .stbl{border-collapse:collapse;font-size:14px;margin:0 auto;color:#111}
-.paper .stbl th,.paper .stbl td{border:1px solid #bbb;padding:4px 6px;text-align:center;white-space:nowrap}
+.paper .stbl{border-collapse:collapse;font-size:14px;margin:0 auto;color:var(--ink)}
+.paper .stbl th,.paper .stbl td{border:1px solid var(--line2);padding:6px 12px;text-align:center;white-space:nowrap}
 .paper .stbl th{background:#f1f4f9;font-weight:600}
 .paper .sfig{display:block;max-width:100%;width:420px;margin:6px auto 12px}
 .paper .chs{display:flex;flex-wrap:wrap;gap:6px 18px}
@@ -627,17 +627,21 @@ $('list').addEventListener('click',e=>{const sb=e.target.closest('[data-star]');
 let stemId=null;
 function bld(h){return h.replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');}
 function stemHTML(src){
-  const blocks=String(src).replace(/\r/g,'').split(/\n\s*\n/);
+  // 표는 앞뒤에 빈 줄이 없어도 따로 떼어 그린다
+  const tb=l=>/^\s*\|.*\|\s*$/.test(l),L=String(src).replace(/\r/g,'').split('\n'),N=[];
+  L.forEach((l,i)=>{if(i&&l.trim()&&L[i-1].trim()&&tb(l)!==tb(L[i-1]))N.push('');N.push(l);});
+  const cells=l=>{const c=[''];let m=false;for(const x of l.trim().replace(/^\||\|$/g,'')){if(x==='$')m=!m;if(x==='|'&&!m)c.push('');else c[c.length-1]+=x;}return c;};
+  const para=ls=>{let h='';ls.forEach((l,i)=>{const d=/^\s*\$\$/.test(l),pd=i>0&&/\$\$\s*$/.test(ls[i-1]);if(i>0&&!d&&!pd)h+='<br>';h+=esc(l);});return '<p>'+bld(h)+'</p>';};
+  const blocks=N.join('\n').split(/\n\s*\n/);
   return blocks.map(b=>{const ls=b.split('\n').filter(l=>l.trim()!=='');
     if(ls.length&&ls.every(l=>/^\s*>/.test(l))){const ps=ls.map(l=>l.replace(/^\s*>\s?/,''));const m=ps[0].match(/^\[(.+)\]$/);if(m)return '<div class="box2"><div class="bt">'+esc(m[1])+'</div>'+ps.slice(1).map(l=>'<p>'+bld(esc(l))+'</p>').join('')+'</div>';return '<div class="box">'+ps.map(l=>'<p>'+esc(l)+'</p>').join('')+'</div>';}
     if(ls.length===1){const m=ls[0].match(/^\s*\[\[(.+)\]\]\s*$/);if(m)return /^정답/.test(m[1])?'<p class="sans">'+esc(m[1])+'</p>':'<p class="stag"><span>'+esc(m[1])+'</span></p>';}
     if(ls.length&&/^\s*①/.test(ls[0]))return '<p class="chs">'+ls.join(' ').split(/(?=[①②③④⑤])/).map(c=>'<span>'+esc(c.trim())+'</span>').join('')+'</p>';
     if(ls.length===1&&/^\s*!\[[^\]]*\]\([^)]+\)\s*$/.test(ls[0])){const m=ls[0].match(/!\[([^\]]*)\]\(([^)]+)\)/);return '<img class="sfig" alt="'+esc(m[1]||'그래프')+'" src="'+esc(m[2])+'">';}
-    if(ls.length>1&&ls.every(l=>/^\s*\|/.test(l))){const rows=ls.filter(l=>!/^\s*\|[\s\-:|]+\|\s*$/.test(l)).map(l=>l.trim().replace(/^\||\|$/g,'').split('|').map(c=>esc(c.trim())));
+    if(ls.length>1&&ls.every(l=>/^\s*\|/.test(l))){const rows=ls.filter(l=>!/^\s*\|[\s\-:|]+\|\s*$/.test(l)).map(l=>cells(l).map(c=>esc(c.trim())));
       return '<div class="stw"><table class="stbl">'+rows.map((r,i)=>'<tr>'+r.map(c=>i?'<td>'+c+'</td>':'<th>'+c+'</th>').join('')+'</tr>').join('')+'</table></div>';}
-    if(ls.length&&/^\s*###\s/.test(ls[0])){const hd='<h4 class="sh">'+esc(ls[0].replace(/^\s*###\s/,''))+'</h4>';const rest=ls.slice(1);return hd+(rest.length?'<p>'+bld(rest.map(esc).join('<br>'))+'</p>':'');}
-    let h='';ls.forEach((l,i)=>{const d=/^\s*\$\$/.test(l),pd=i>0&&/^\s*\$\$/.test(ls[i-1]);if(i>0&&!d&&!pd)h+='<br>';h+=esc(l);});
-    return '<p>'+bld(h)+'</p>';}).join('');
+    if(ls.length&&/^\s*###\s/.test(ls[0])){const hd='<h4 class="sh">'+esc(ls[0].replace(/^\s*###\s/,''))+'</h4>';const rest=ls.slice(1);return hd+(rest.length?para(rest):'');}
+    return para(ls);}).join('');
 }
 function typeset(el){
   if(window.renderMathInElement){try{renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false,strict:false});}catch(x){}requestAnimationFrame(()=>fitMath(el));setTimeout(()=>fitMath(el),400);setTimeout(()=>fitMath(el),1200);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>fitMath(el));}
