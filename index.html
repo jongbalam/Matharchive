@@ -436,13 +436,15 @@ const $=id=>document.getElementById(id);
 const svg=$('map'),box=$('mapbox');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const grp=s=>(s==='평가원'||s==='학평')?'exam':'own';
+// 학력평가는 시행한 해로 적는다: 2024년 5월 학평 22
+const HAK=/^(20\d\d)년\s*(\d+)월\s*학평\s*(\d+)번?\s*(\(.*\))?$/;
 function srcLabel(e){e=String(e||'').trim();let m=e.match(/^(20\d\d)\s*(6월|9월|수능)\s*(\d+)$/);if(m)return `${m[1]}학년도 ${m[2]==='수능'?'수능':m[2]+' 모평'} ${+m[3]}번`;
- m=e.match(/^(20\d\d)\s*예시\s*(\d+)$/);if(m)return `${m[1]}학년도 예시문항 ${+m[2]}번`;return e||'출처 미상';}
+ m=e.match(/^(20\d\d)\s*예시\s*(\d+)$/);if(m)return `${m[1]}학년도 예시문항 ${+m[2]}번`;m=e.match(HAK);if(m)return `${m[1]}년 ${+m[2]}월 학평 ${+m[3]}번${m[4]?' '+m[4]:''}`;return e||'출처 미상';}
 // 271121 같은 줄임 번호로도 검색되게 한다
-function srcCode(e){const m=String(e||'').trim().match(/^20(\d\d)\s*(6월|9월|수능)\s*(\d+)$/);return m?m[1]+{'6월':'06','9월':'09','수능':'11'}[m[2]]+m[3].padStart(2,'0'):'';}
+function srcCode(e){const k=String(e||'').trim().match(HAK);if(k)return k[1].slice(2)+k[2].padStart(2,'0')+k[3].padStart(2,'0');const m=String(e||'').trim().match(/^20(\d\d)\s*(6월|9월|수능)\s*(\d+)$/);return m?m[1]+{'6월':'06','9월':'09','수능':'11'}[m[2]]+m[3].padStart(2,'0'):'';}
 // 시행(공개)한 해와 달: 모평·수능은 학년도보다 한 해 앞서 치른다
 const HELD={'2028예시':[2025,4],'2022예시':[2020,5],'2014예비':[2012,5]};
-function held(p){const e=String(p.exam||''),no=+((e.match(/(\d+)번?\s*(\(.*\))?$/)||[])[1]||0),m=e.match(/^(20\d\d)(?:학년도)?\s*(6월|9월|수능|예시|예비)/);
+function held(p){const k=String(p.exam||'').trim().match(HAK);if(k)return {y:+k[1],m:+k[2],no:+k[3]};const e=String(p.exam||''),no=+((e.match(/(\d+)번?\s*(\(.*\))?$/)||[])[1]||0),m=e.match(/^(20\d\d)(?:학년도)?\s*(6월|9월|수능|예시|예비)/);
  if(!m)return {y:0,m:0,no};const h=HELD[m[1]+m[2]];if(h)return {y:h[0],m:h[1],no};
  return {y:{'6월':1,'9월':1,'수능':1}[m[2]]?m[1]-1:0,m:{'6월':6,'9월':9,'수능':11}[m[2]]||0,no};}
 const ptitle=p=>grp(p.src)==='exam'?srcLabel(p.exam):(p.title||'(제목 없음)');
