@@ -1,6 +1,6 @@
 {
- "name": "matharchive",
- "short_name": "matharchive",
+ "name": "ksatmath",
+ "short_name": "ksatmath",
  "start_url": "./",
  "display": "browser",
  "background_color": "#ffffff",
