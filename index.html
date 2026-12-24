@@ -240,6 +240,10 @@ h3.gw+.cards{margin:6px 0 20px}
 .cpbox{min-height:300px;font:13px/1.6 var(--mono)!important}
 
 /* 정답·풀이 접기 */
+.rf{margin-top:14px}.rf h3{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--cap)}.rf ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.rf button,.rf li>span{display:inline-flex;align-items:center;min-height:36px;border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:0 12px;font-size:14px;font-weight:600;color:var(--ink)}.rf button:hover{border-color:var(--acc);color:var(--acc)}.rf li>span{color:var(--cap);background:var(--soft)}
+.rf em{display:none;font-style:normal;font-size:13px;color:var(--cap);margin-left:9px}.sdlg.solon .rf ul{flex-direction:column;gap:6px}.sdlg.solon .rf em{display:inline}
+.bk{height:34px;border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:0 11px;font-size:13.5px;font-weight:600;color:var(--acc);white-space:nowrap}.bk[hidden]{display:none}
 .sdlg .svr{min-width:0}
 @media(min-width:1040px){.sdlg.two{width:min(1180px,100%);grid-template-columns:minmax(0,500px) minmax(0,1fr);column-gap:20px;align-items:start}.sdlg.two .dh,.sdlg.two .meta{grid-column:1/-1}.sdlg.two #svb{position:sticky;top:69px}.sdlg.two .acp{transition:none}}
 .acc{border:1px solid var(--line);border-radius:10px;overflow:hidden}
@@ -372,6 +376,7 @@ window.claude={use:async n=>{if(n!=='db')return null;
     <label>풀이 과정 (수식은 $…$, 분수는 $\dfrac{a}{b}$, 그림은 한 줄에 ![설명](경로))<textarea name="sol" rows="8"></textarea></label>
     <label>한 줄 요약<textarea name="idea" rows="2"></textarea></label>
     <label>평가·메모<textarea name="note" rows="2"></textarea></label>
+    <label>참고기출 (한 줄에 하나, 예: 2026 수능 22 | 대응점 찾기)<textarea name="refs" rows="3"></textarea></label>
     <p class="err" id="fe" role="alert"></p>
     <div class="fa"><button type="button" class="del" id="fdel" hidden>삭제</button><span class="sp"></span><button type="button" id="fc">취소</button><button type="submit" class="pri" id="fsv">저장</button></div>
   </form>
@@ -380,7 +385,7 @@ window.claude={use:async n=>{if(n!=='db')return null;
   <div class="dlg"><div class="dh"><h2>JSON</h2><button type="button" class="x" id="cpx" aria-label="닫기">×</button></div><p class="meta">자동 복사가 막혀 있어요. 아래 내용을 길게 눌러 복사해 주세요.</p><textarea class="cpbox" id="cpt" readonly></textarea></div>
 </div>
 <div class="ovl" id="svo" hidden>
-  <div class="dlg sdlg" role="dialog" aria-modal="true" aria-labelledby="svt"><div class="dh"><h2 id="svt">발문</h2><button type="button" class="ed" id="sve">수정</button><button type="button" class="x" id="svx" aria-label="닫기">×</button></div>
+  <div class="dlg sdlg" role="dialog" aria-modal="true" aria-labelledby="svt"><div class="dh"><button type="button" class="bk" id="svk" hidden></button><h2 id="svt">발문</h2><button type="button" class="ed" id="sve">수정</button><button type="button" class="x" id="svx" aria-label="닫기">×</button></div>
   <p class="meta" id="svm"></p><div id="svb"></div>
   <div class="svr"><div class="acc"><button type="button" id="sva" aria-expanded="false" aria-controls="svap">정답 보기</button><div class="acp" id="svap"><div><b id="svans"></b></div></div></div>
   <div class="acc" id="svsa"><button type="button" id="svs" aria-expanded="false" aria-controls="svsp">풀이 과정 보기</button><div class="acp" id="svsp"><div id="svsol"></div></div></div></div></div>
@@ -728,13 +733,19 @@ function fitMath(el){
   for(const t of el.querySelectorAll('.stw')){const tb=t.firstElementChild;if(!tb)continue;tb.style.fontSize='';const w=t.clientWidth,sw=tb.scrollWidth;if(w>0&&sw>w+1)tb.style.fontSize=Math.max(9,Math.floor(14*w/sw))+'px';}
 }
 window.addEventListener('resize',()=>{for(const e of document.querySelectorAll('.paper'))fitMath(e);});
-function openStem(id,sol){
-  const p=S.items.find(x=>x.id===id);if(!p)return;stemId=id;
+const refList=p=>String(p.refs||'').split('\n').map(s=>s.trim()).filter(Boolean).map(s=>{const i=s.indexOf('|'),n=(i<0?s:s.slice(0,i)).trim(),c=S.items.filter(x=>grp(x.src)==='exam'&&x.exam===n);return{n,w:i<0?'':s.slice(i+1).trim(),q:c.find(x=>x.subj===p.subj)||c[0]};});
+function refHTML(p){if(grp(p.src)==='exam')return'';const L=refList(p);if(!L.length)return'';return'<section class="rf"><h3>참고기출</h3><ul>'+L.map(r=>'<li>'+(r.q?'<button type="button" data-ref="'+esc(r.q.id)+'">'+esc(r.n)+'</button>':'<span>'+esc(r.n)+'</span>')+(r.w?'<em>'+esc(r.w)+'</em>':'')+'</li>').join('')+'</ul></section>';}
+let stemBack=null;
+$('svb').addEventListener('click',e=>{const b=e.target.closest('[data-ref]');if(b)openStem(b.getAttribute('data-ref'),false,stemId);});
+$('svk').addEventListener('click',()=>{if(stemBack)openStem(stemBack);});
+function openStem(id,sol,back){
+  const p=S.items.find(x=>x.id===id);if(!p)return;stemId=id;stemBack=back||null;const bp=back&&S.items.find(x=>x.id===back);$('svk').hidden=!bp;if(bp)$('svk').textContent='← '+ptitle(bp).split(' ')[0];
   $('svt').textContent=ptitle(p);
   $('svm').textContent=grp(p.src)==='exam'?(p.src||''):[...new Set([p.exam,p.src])].filter(Boolean).join(' · ');
   const body=$('svb');
   if(p.stem||p.fig){let h=p.stem?stemHTML(p.stem):'';if(p.fig){const im='<a href="'+esc(p.fig)+'" target="_blank" rel="noopener"><img alt="문항 그림" src="'+esc(p.fig)+'"></a>';const k=h.lastIndexOf('<p class="chs">');h=k>=0?h.slice(0,k)+im+h.slice(k):h+im;}body.innerHTML='<div class="paper'+(p.stem?'':' scan')+'">'+h+'</div>';typeset(body);}
   else body.innerHTML='<p class="nostem">'+(grp(p.src)==='exam'?'아직 발문이 없어요. 기출 파일(hwp·pdf·사진)을 Claude에게 보내면 발문을 넣어 줘요. 수정에서 직접 넣어도 돼요.':'아직 발문이 저장되지 않았어요. 수정에서 발문을 넣을 수 있어요.')+'</p>';
+  body.insertAdjacentHTML('beforeend',refHTML(p));
   $('svans').textContent=p.ans||'–';fold('sva',false);
   $('svsol').innerHTML='';$('svsa').hidden=!(p.sol||p.idea);fold('svs',false);$('svt').classList.toggle('mono',/^\d+$/.test(ptitle(p)));
   $('svo').hidden=false;const D=$('svo').firstElementChild;D.scrollTop=0;
@@ -742,7 +753,7 @@ function openStem(id,sol){
   setTimeout(()=>$('svx').focus({preventScroll:true}),30);
 }
 const FOLD={sva:'정답',svs:'풀이 과정'};
-function fold(id,on){const b=$(id);b.setAttribute('aria-expanded',String(on));b.textContent=FOLD[id]+(on?' 접기':' 보기');if(id==='svs')$('svo').firstElementChild.classList.toggle('two',on);}
+function fold(id,on){const b=$(id);b.setAttribute('aria-expanded',String(on));b.textContent=FOLD[id]+(on?' 접기':' 보기');if(id==='svs')$('svo').firstElementChild.classList.toggle('two',on);if(id==='svs')$('svo').firstElementChild.classList.toggle('solon',on);}
 const isOpen=id=>$(id).getAttribute('aria-expanded')==='true';
 function closeStem(){$('svo').hidden=true;stemId=null;}
 $('svx').addEventListener('click',closeStem);
@@ -773,7 +784,7 @@ function openForm(id,type){
   form.reset();$('fe').textContent='';
   $('ft').textContent=p?'문항 수정':'문항 추가';
   form.elements.subj.value=subj;fillTypes(subj,p?p.type:type);fillDevs(subj,p?devList(p):[]);
-  if(p){for(const k of ['title','src','exam','ans','review','status','idea','sol','note','stem'])if(form.elements[k])form.elements[k].value=p[k]==null?'':p[k];
+  if(p){for(const k of ['title','src','exam','ans','review','status','idea','sol','note','stem','refs'])if(form.elements[k])form.elements[k].value=p[k]==null?'':p[k];
     form.elements.diff.value=String(Math.max(1,Math.min(5,Math.round(+p.diff||3))));form.elements.qual.value=p.qual==null?'':p.qual;}
   else{form.elements.src.value=S.f==='exam'?'평가원':'자작';form.elements.review.value='직접 검증';}
   const del=$('fdel');del.hidden=!p;del.classList.remove('armed');del.textContent='삭제';
@@ -802,7 +813,7 @@ form.addEventListener('submit',async e=>{
     ans:el.ans.value.trim(),diff:+el.diff.value,qual:qv===''?null:Math.max(0,Math.min(10,+qv)),
     idea:el.idea.value.trim(),sol:el.sol.value.trim(),note:el.note.value.trim(),stem:el.stem.value.trim(),review:el.review.value,status:el.status.value,
     ord:prev&&prev.ord&&prev.exam===el.exam.value.trim()?prev.ord:guessOrd(el.exam.value),created:prev&&prev.created?prev.created:today()};
-  if(prev&&prev.fig)data.fig=prev.fig;if(prev&&prev.trap)data.trap=prev.trap;if(prev&&prev.star)data.star=true;
+  if(prev&&prev.fig)data.fig=prev.fig;if(prev&&prev.trap)data.trap=prev.trap;if(prev&&prev.star)data.star=true;if(el.refs.value.trim())data.refs=el.refs.value.trim();
   const btn=$('fsv');btn.disabled=true;btn.textContent='저장 중…';
   try{
     const ref=editing?col.doc(editing):col.doc();
