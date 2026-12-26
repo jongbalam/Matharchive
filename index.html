@@ -408,9 +408,9 @@ window.claude={use:async n=>{if(n!=='db')return null;
 <section aria-label="유형 지도">
   <div class="wrap">
     <details class="mapd" id="mapd">
-      <summary>유형 지도<span>풀이 장치와 단원으로 골라 보기</span></summary>
+      <summary>유형 지도<span></span></summary>
       <div class="mapw"><div class="mapbox" id="mapbox"><svg id="map" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="풀이 장치와 단원·유형을 잇는 지도"></svg></div>
-        <span class="hint" id="hint">노드를 누르면 연결된 문항만 아래에 남아요.</span><div class="zoom"><button id="zout" aria-label="축소">−</button><button id="zfit">맞춤</button><button id="zin" aria-label="확대">+</button></div>
+        <div class="zoom"><button id="zout" aria-label="축소">−</button><button id="zfit">맞춤</button><button id="zin" aria-label="확대">+</button></div>
       </div>
       <div class="mpk" id="mpk"></div>
     </details>
@@ -561,11 +561,11 @@ const curve=(x1,y1,x2,y2)=>{const m=(x2-x1)*.5;return `M${x1.toFixed(1)} ${y1.to
 function draw(){
   const T=TAX[S.subj],I=IDX[S.subj],ps=pool(),C=counts(ps),R=related(ps);
   const cnt=id=>C[id]||0;
-  const LF=12.5,ROW=27,GL=15,TROW=33,GR=22,TOP=70,BOT=30;
+  const LF=12.5,ROW=27,GL=15,TROW=33,GR=22,TOP=32,BOT=30;
   const geo={};
   let mxL=0,mxS=0,mxU=0,mxT=0;
   for(const s of T.stages){
-    const w=14+tw(s.name,13.5,700)+tw(' · '+s.sub,13,500)+8+tw(String(cnt(s.id)),12.5,600)+14;geo[s.id]={w};mxS=Math.max(mxS,w);
+    const w=14+tw(s.name,13.5,700)+8+tw(String(cnt(s.id)),12.5,600)+14;geo[s.id]={w};mxS=Math.max(mxS,w);
     for(const [id,lb] of s.leaves){const w2=10+tw(lb,LF,500)+6+tw(String(cnt(id)),11.5,700)+10;geo[id]={w:w2};mxL=Math.max(mxL,w2);}
   }
   for(const u of T.units){
@@ -592,8 +592,6 @@ function draw(){
   const dimCls=id=>R&&!relN.has(id)&&!(S.sel&&S.sel.id===id)?' dim':'';
 
   const out=[];
-  out.push(`<text class="hd" x="${(LX+SX)/2-60}" y="30">풀이 장치 · 5단계</text>`);
-  out.push(`<text class="hd" x="${UX}" y="30">개념 · 단원 → 유형 → 문항</text>`);
   // cross links
   const lo=[],hi=[];
   for(const p of ps){
@@ -629,7 +627,7 @@ function draw(){
   // stages + leaves
   for(const s of T.stages){
     const g=geo[s.id],x=SX-g.w,n=cnt(s.id);
-    out.push(`<g class="nd n-s${n?'':' z'}${isSel('s',s.id)?' sel':''}${dimCls(s.id)}" data-k="s" data-id="${s.id}" tabindex="0" role="button" aria-label="${s.name} 단계, ${n}문항"><title>${s.name} · ${s.sub} — ${n}문항</title><rect x="${x}" y="${g.y-15}" width="${g.w}" height="30" rx="8"/><text x="${x+14}" y="${g.y+4.8}" font-size="13.5"><tspan font-weight="700">${s.name}</tspan><tspan class="sub" font-size="13" font-weight="500"> · ${s.sub}</tspan><tspan class="ct" dx="8" font-size="12.5" font-weight="600">${n}</tspan></text></g>`);
+    out.push(`<g class="nd n-s${n?'':' z'}${isSel('s',s.id)?' sel':''}${dimCls(s.id)}" data-k="s" data-id="${s.id}" tabindex="0" role="button" aria-label="${s.name} 단계, ${n}문항"><title>${s.name} — ${n}문항</title><rect x="${x}" y="${g.y-15}" width="${g.w}" height="30" rx="8"/><text x="${x+14}" y="${g.y+4.8}" font-size="13.5"><tspan font-weight="700">${s.name}</tspan><tspan class="ct" dx="8" font-size="12.5" font-weight="600">${n}</tspan></text></g>`);
     for(const [id,lb] of s.leaves){
       const gl=geo[id],xl=LX-gl.w,m=cnt(id);
       out.push(`<g class="nd n-l${m?'':' z'}${isSel('l',id)?' sel':''}${dimCls(id)}" data-k="l" data-id="${id}" tabindex="0" role="button" aria-label="${esc(lb)}, ${m}문항"><title>${s.name} › ${esc(lb)} — ${m}문항</title><rect x="${xl}" y="${gl.y-11}" width="${gl.w}" height="22" rx="6"/><text x="${xl+10}" y="${gl.y+4.4}" font-size="${LF}" font-weight="500">${esc(lb)}<tspan class="ct" dx="6" font-size="11.5">${m}</tspan></text></g>`);
@@ -656,7 +654,7 @@ function drawPick(){
   const T=TAX[S.subj],ps=pool(),C=counts(ps),R=related(ps),n=id=>C[id]||0,on=(k,id)=>!!isSame(k,id);
   const chip=(c,k,id,lb,st)=>`<button type="button" class="${c}" data-pk="${k}" data-id="${id}" aria-pressed="${on(k,id)}"${n(id)?'':' disabled'}${st||''}>${lb}<i>${n(id)}</i></button>`;
   const G=mtab==='u'?T.units.map(u=>`<div class="mpg">${chip('c1','u',u.id,esc(u.name),` style="--c:var(--${u.c})"`)}<div class="opts">${u.types.map(([id,lb])=>chip('c2','t',id,esc(lb))).join('')}</div></div>`)
-    :T.stages.map(s=>`<div class="mpg">${chip('c1','s',s.id,`${esc(s.name)}<small>${esc(s.sub)}</small>`)}<div class="opts">${s.leaves.map(([id,lb])=>chip('c2','l',id,esc(lb))).join('')}</div></div>`);
+    :T.stages.map(s=>`<div class="mpg">${chip('c1','s',s.id,`${esc(s.name)}`)}<div class="opts">${s.leaves.map(([id,lb])=>chip('c2','l',id,esc(lb))).join('')}</div></div>`);
   $('mpk').innerHTML=`<div class="seg" role="tablist" aria-label="고르는 기준"><button type="button" role="tab" data-mt="u" aria-selected="${mtab==='u'}">단원·유형</button><button type="button" role="tab" data-mt="s" aria-selected="${mtab==='s'}">풀이 장치</button></div>${G.join('')}${R?`<div class="mpgo"><button type="button" class="go" data-go>${R.size}문항 보기</button><button type="button" class="clr" data-off>선택 해제</button></div>`:''}`;
 }
 $('mpk').addEventListener('click',e=>{
@@ -697,7 +695,7 @@ svg.addEventListener('keydown',e=>{
 
 function selLabel(){
   if(!S.sel)return null;const I=IDX[S.subj],{k,id}=S.sel;
-  if(k==='s')return [I.stage[id].name,I.stage[id].sub];
+  if(k==='s')return [I.stage[id].name,'단계'];
   if(k==='l')return [I.leaf[id].label,I.stage[I.leaf[id].stage].name+' 단계'];
   if(k==='u')return [I.unit[id].name,'단원'];
   if(k==='t')return [I.type[id].num+' '+I.type[id].label,I.unit[I.type[id].unit].name];
