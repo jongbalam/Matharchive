@@ -8,13 +8,13 @@
 <link rel="icon" type="image/png" href="icon-192.png?v=1" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=1">
 <link rel="manifest" href="site.webmanifest">
-<meta name="description" content="수학Ⅰ·수학Ⅱ 자작 문항과 기출 문항의 발문, 정답, 풀이 과정을 단원·유형별로 모아 둔 아카이브">
+<meta name="description" content="대수·미적분Ⅰ 자작 문항과 기출 문항의 발문, 정답, 풀이 과정을 단원·유형별로 모아 둔 아카이브">
 <meta property="og:title" content="ksatmath">
-<meta property="og:description" content="수학Ⅰ·수학Ⅱ 자작 문항과 기출 분석">
+<meta property="og:description" content="대수·미적분Ⅰ 자작 문항과 기출 분석">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard수학Ⅰ.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5.3.1/latin-500.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5.3.1/latin-700.css">
 <style>
@@ -360,7 +360,7 @@ h3.gw+.cards{margin:6px 0 20px}
 .dlg,.paper,.acc,.pc,.mapd,.paper .box,.paper .box2,.paper .stag span,.x,.bk,.rf button,.rf li>span,.an,.bd,.seg,.seg button,.bar input,.stf,.clr,.flt select,.zoom,.empty{border-radius:0!important}
 .ovl{background:rgba(35,37,40,.55)}.dlg .dh{border-radius:0}
 .paper .box2{border:0;border-left:3px solid var(--acc)}
-@media(max-width:560px){.hw{padding-left:20px;padding-right:20px}.hb{padding-top:26px}.hero .hw{padding-top:16px}.hs{gap:10px}.hf{gap:0 26px}.hf>div{gap:18px}.hf button{font-size:16px}.hr.u{grid-template-columns:minmax(0,1fr) repeat(2,68px)}.hg{gap:44px}.hp footer button{flex:1}}
+@media(max-width:560px){.hw{padding-left:20px;padding-right:20px}.hb{padding-top:26px}.hero .hw{padding-top:16px}.hs{gap:10px}.hf{gap:0 clamp(12px,5vw,24px)}.hf>div{gap:clamp(11px,3.6vw,17px)}.hf button{font-size:15.5px;white-space:nowrap;gap:4px}.hr.u{grid-template-columns:minmax(0,1fr) repeat(2,68px)}.hg{gap:44px}.hp footer button{flex:1}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <style>.add,.edb,#sve,#map .pl,#cpy{display:none!important}</style>
@@ -377,7 +377,7 @@ window.claude={use:async n=>{if(n!=='db')return null;
   <section class="hero"><div class="hw">
     <div class="htop"><button type="button" class="hlogo" data-home aria-label="첫 화면으로"><svg class="lg" viewBox="0 0 48 48" aria-hidden="true"><path d="M4 43.6C11 43.6 17 41.8 21 37.4" fill="none" stroke="var(--ink)" stroke-width="4.6" stroke-linecap="round"/><circle cx="24" cy="34.6" r="3.75" fill="var(--bg)" stroke="var(--ink)" stroke-width="2.5"/><path d="M24 14.3C29.5 7.6 36 5.3 44 4.8" fill="none" stroke="var(--acc)" stroke-width="4.6" stroke-linecap="round"/><circle class="lg-an lg-b1" cx="24" cy="14.3" r="3.5" fill="var(--acc)"/><rect class="lg-an lg-rp" x="22.9" y="17.8" width="2.2" height="10" fill="var(--acc)"/><circle class="lg-an lg-dc" cx="24" cy="14.3" r="5.9" fill="var(--acc)"/><circle class="lg-an lg-ho" cx="24" cy="14.3" r="2.5" fill="var(--bg)"/><circle class="lg-an lg-b2" cx="24" cy="14.3" r="3.5" fill="var(--acc)"/></svg></button><p id="hn"></p></div>
     <label class="hs"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg><input id="hq" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="문항 검색" placeholder="251121, 수열 자작…"><button type="button" class="hx" id="hx" aria-label="검색 지우기" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19"/></svg></button></label>
-    <div class="hf" id="hf"><div role="group" aria-label="출처"><button type="button" data-hf="all">전체</button><button type="button" data-hf="own">자작</button><button type="button" data-hf="exam">기출</button></div><div role="group" aria-label="과목"><button type="button" data-hs="m1">수학Ⅰ</button><button type="button" data-hs="m2">수학Ⅱ</button></div><button type="button" id="hstar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1.1 6.3L12 17.4l-5.6 3 1.1-6.3L3 9.7l6.2-.9z"/></svg>별표 <span id="hsn"></span></button></div>
+    <div class="hf" id="hf"><div role="group" aria-label="출처"><button type="button" data-hf="all">전체</button><button type="button" data-hf="own">자작</button><button type="button" data-hf="exam">기출</button></div><div role="group" aria-label="과목"><button type="button" data-hs="m1">대수</button><button type="button" data-hs="m2">미적분Ⅰ</button></div><button type="button" id="hstar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1.1 6.3L12 17.4l-5.6 3 1.1-6.3L3 9.7l6.2-.9z"/></svg>별표 <span id="hsn"></span></button></div>
   </div></section>
   <div class="hw hb" id="hb"></div>
 </main>
@@ -395,8 +395,8 @@ window.claude={use:async n=>{if(n!=='db')return null;
 <div class="tools"><div class="wrap">
     <div class="bar">
       <div class="seg" role="tablist" aria-label="과목" id="subj">
-        <button role="tab" data-s="m1" aria-selected="false">수학Ⅰ<i></i></button>
-        <button role="tab" data-s="m2" aria-selected="true">수학Ⅱ<i></i></button>
+        <button role="tab" data-s="m1" aria-selected="false">대수<i></i></button>
+        <button role="tab" data-s="m2" aria-selected="true">미적분Ⅰ<i></i></button>
       </div>
       <button class="stf" id="stf" aria-pressed="false"><svg class="sic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1.1 6.3L12 17.4l-5.6 3 1.1-6.3L3 9.7l6.2-.9z"/></svg>별표만<i id="stn"></i></button>
       <button class="clr" id="clr" hidden>선택 해제</button>
@@ -435,7 +435,7 @@ window.claude={use:async n=>{if(n!=='db')return null;
     <div class="dh"><h2 id="ft">문항 추가</h2><button type="button" class="x" id="fx" aria-label="닫기">×</button></div>
     <div class="g2">
       <label class="full">제목<input name="title" maxlength="80" autocomplete="off"></label>
-      <fieldset class="fl" id="fs"><legend>과목</legend><div class="rs"><label><input type="radio" name="subj" value="m1"><span>수학Ⅰ</span></label><label><input type="radio" name="subj" value="m2" checked><span>수학Ⅱ</span></label></div></fieldset>
+      <fieldset class="fl" id="fs"><legend>과목</legend><div class="rs"><label><input type="radio" name="subj" value="m1"><span>대수</span></label><label><input type="radio" name="subj" value="m2" checked><span>미적분Ⅰ</span></label></div></fieldset>
       <fieldset class="fl"><legend>출처</legend><div class="rs"><label><input type="radio" name="src" value="평가원" checked><span>평가원</span></label><label><input type="radio" name="src" value="학평"><span>학평</span></label><label><input type="radio" name="src" value="자작"><span>자작</span></label><label><input type="radio" name="src" value="외부"><span>외부</span></label></div></fieldset>
       <label>시험·번호<input name="exam" placeholder="예: 2027 수능 21" autocomplete="off"></label>
       <label>정답<input name="ans" autocomplete="off"></label>
@@ -471,7 +471,7 @@ window.claude={use:async n=>{if(n!=='db')return null;
 const FONT='"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
 const CIRC='①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮';
 const TAX={
-  m2:{name:'수학Ⅱ',alt:'미적분Ⅰ',
+  m2:{name:'미적분Ⅰ',alt:'수학Ⅱ',
     stages:[
       {id:'tr',name:'해석',sub:'조건의 뜻 읽기',leaves:[['tr1','극한 존재 → 인수'],['tr2','연속·미분가능 → 연결점'],['tr3','곱·절댓값 → 꺾임 상쇄'],['tr4','적분 정의 함수 → 미분'],['tr5','개수·최대최소 → 교점'],['tr6','도형 → 기울기·거리']]},
       {id:'sh',name:'개형',sub:'무엇을 그릴까',leaves:[['sh1','증감표'],['sh2','기울기·차이 함수'],['sh3','삼차·사차 비율'],['sh4','수평선 스캔'],['sh5','넓이 대칭·등적']]},
@@ -482,7 +482,7 @@ const TAX={
       {id:'lim',name:'극한과 연속',c:'blue',types:[['t01','극한값·존재 조건'],['t02','좌우극한·그래프 읽기'],['t03','연속성']]},
       {id:'dif',name:'미분',c:'red',types:[['t04','미분계수·미분가능성'],['t05','접선·평균값 정리'],['t06','증감·극값·개형 추론'],['t07','방정식·부등식 활용'],['t08','새로 정의된 함수'],['t09','속도·가속도']]},
       {id:'int',name:'적분',c:'teal',types:[['t10','부정적분·F′=f'],['t11','정적분 계산·성질'],['t12','정적분으로 정의된 함수'],['t13','넓이'],['t14','속도와 거리']]}]},
-  m1:{name:'수학Ⅰ',alt:'대수',
+  m1:{name:'대수',alt:'수학Ⅰ',
     stages:[
       {id:'tr',name:'해석',sub:'조건의 뜻 읽기',leaves:[['tr1','지수·로그 → 같은 밑'],['tr2','삼각 → 주기·최대최소'],['tr3','수열 조건 → 일반항'],['tr4','도형 → 사인·코사인법칙'],['tr5','교점·중점 → 좌표']]},
       {id:'sh',name:'구조',sub:'무엇이 반복되나',leaves:[['sh1','주기 자르기'],['sh2','역함수·y=x 대칭'],['sh3','항 나열·규칙'],['sh4','역추적'],['sh5','경로·경우 세기']]},
@@ -758,7 +758,7 @@ function renderList(){
 }
 function renderStats(){
   const n=(f,s)=>S.items.filter(p=>p&&grp(p.src)===f&&(!s||p.subj===s)&&(!S.star||f!=='own'||p.star)).length,ready=S.items.length>0||S.db==='ok';
-  for(const f of ['own','exam']){$('n'+f).textContent=ready?n(f):'–';if(ready)$('s'+f).textContent=`수학Ⅰ ${n(f,'m1')} · 수학Ⅱ ${n(f,'m2')}`;}
+  for(const f of ['own','exam']){$('n'+f).textContent=ready?n(f):'–';if(ready)$('s'+f).textContent=`대수 ${n(f,'m1')} · 미적분Ⅰ ${n(f,'m2')}`;}
   for(const b of $('subj').querySelectorAll('[data-s]')){b.setAttribute('aria-selected',String(b.getAttribute('data-s')===S.subj));b.querySelector('i').textContent=ready?n(S.f,b.getAttribute('data-s')):'';}
   for(const b of $('srcf').querySelectorAll('[data-f]'))b.setAttribute('aria-selected',String(b.getAttribute('data-f')===S.f));
   document.body.dataset.mode=S.f;
@@ -951,7 +951,9 @@ function hparse(q){
   let s=' '+q.toLowerCase().replace(/ⅱ/g,'2').replace(/ⅰ/g,'1')+' ';const r={why:[],words:[]};
   const take=(re,fn)=>{const m=s.match(re);if(!m)return false;s=s.replace(re,' ');fn(m);return true;};
   take(/난이도\s*([1-5])/,m=>{r.diff=+m[1];r.why.push('난이도 '+m[1]);})||take(/준\s*킬러/,()=>{r.diff=4;r.why.push('난이도 4');})||take(/킬러/,()=>{r.diff=5;r.why.push('난이도 5');});
-  take(/(?:수학|수)\s*([12])(?!\d)/,m=>{r.subj='m'+m[1];r.why.push(m[1]==='1'?'수학Ⅰ':'수학Ⅱ');});
+  // 새 과목 이름과 옛 이름(수1, 수2)을 모두 알아듣는다
+  const sj=k=>{r.subj=k;r.why.push(TAX[k].name);};
+  take(/대수/,()=>sj('m1'))||take(/미적분?\s*1?(?!\d)/,()=>sj('m2'))||take(/(?:수학|수)\s*([12])(?!\d)/,m=>sj('m'+m[1]));
   take(/별표/,()=>{r.star=true;r.why.push('별표');});
   take(/자작/,()=>{r.own=true;r.why.push('자작');})||take(/기출/,()=>{r.own=false;r.why.push('기출');});
   take(/(?:^|\s)([a-c])\s*[·.\-]?\s*0?([1-9]\d?)(?=\s)/,m=>{r.label=m[1].toUpperCase()+'·'+m[2].padStart(2,'0');r.own=true;r.why.push(r.label);});
@@ -1000,7 +1002,7 @@ function hcard([k,x]){
 function hhome(){
   const n=f=>HM.X.filter(f).length,ys=[...new Set(HM.X.filter(x=>x.mo&&x.mo!=='학평'&&/월|수능/.test(x.mo)).map(x=>x.yy))].sort().reverse(),btn=(q,t,c,cls)=>`<button type="button"${cls?` class="${cls}"`:''} data-hgo="${esc(q)}"${c?'':' disabled'}>${t} ${c}</button>`;
   return `<div class="htry"><span>예시</span>${['251121','25 수능 21','수열 자작','지수로그 대응점','수열 킬러'].map(t=>`<button type="button" data-hgo="${t}">${t}</button>`).join('')}</div>
-<div class="hcols"><section><h2>단원</h2>${UNITS.map(u=>{const w=(u.s==='m1'?'수1 ':'수2 ')+u.name.replace(/\s/g,''),c=o=>n(x=>x.p.subj===u.s&&x.unit===u.id&&x.own===o);return `<div class="hr u"><div><b>${esc(u.name)}</b> <small>${TAX[u.s].name}</small></div>${btn(w+' 자작','자작',c(true),'o')}${btn(w+' 기출','기출',c(false))}</div>`;}).join('')}<button type="button" class="hmap" data-hmap>유형 지도로 찾기</button></section>
+<div class="hcols"><section><h2>단원</h2>${UNITS.map(u=>{const w=(u.s==='m1'?'대수 ':'미적1 ')+u.name.replace(/\s/g,''),c=o=>n(x=>x.p.subj===u.s&&x.unit===u.id&&x.own===o);return `<div class="hr u"><div><b>${esc(u.name)}</b> <small>${TAX[u.s].name}</small></div>${btn(w+' 자작','자작',c(true),'o')}${btn(w+' 기출','기출',c(false))}</div>`;}).join('')}<button type="button" class="hmap" data-hmap>유형 지도로 찾기</button></section>
 <section><h2>기출</h2>${ys.slice(0,6).map(y=>`<div class="hr y"><b>20${y}학년도</b>${['6월','9월','수능'].map(m=>btn(y+' '+m,m,n(x=>x.yy===y&&x.mo===m))).join('')}</div>`).join('')}<div class="hold">${ys.slice(6).map(y=>`<button type="button" data-hgo="20${y} 기출">20${y}</button>`).join('')}</div></section></div>`;
 }
 function hdraw(){
