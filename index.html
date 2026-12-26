@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard수학Ⅰ.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5.3.1/latin-500.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5.3.1/latin-700.css">
 <style>
@@ -319,7 +319,7 @@ h3.gw+.cards{margin:6px 0 20px}
 .hf button{display:flex;align-items:center;gap:6px;height:48px;padding:0;border:0;background:none;color:var(--mut);font-size:17px;font-weight:500}
 .hf button:hover{color:var(--ink)}
 .hf button[aria-pressed=true]{color:var(--acc);font-weight:700;box-shadow:inset 0 -11px 0 -9px var(--acc)}
-.hf svg{width:17px;height:17px;fill:currentColor}
+.hf svg{width:19px;height:19px;fill:currentColor}#hstar{justify-content:center;min-width:44px;margin-left:-12px}#hstar[aria-pressed=true]{box-shadow:none;color:var(--star)}
 .hb{padding-top:clamp(20px,3vw,40px);padding-bottom:64px}
 .htry{display:flex;flex-wrap:wrap;align-items:center;gap:0 22px;margin-bottom:clamp(28px,4.4vw,60px);font-size:16px}
 .htry span{color:var(--mut)}
@@ -377,7 +377,7 @@ window.claude={use:async n=>{if(n!=='db')return null;
   <section class="hero"><div class="hw">
     <div class="htop"><button type="button" class="hlogo" data-home aria-label="첫 화면으로"><svg class="lg" viewBox="0 0 48 48" aria-hidden="true"><path d="M4 43.6C11 43.6 17 41.8 21 37.4" fill="none" stroke="var(--ink)" stroke-width="4.6" stroke-linecap="round"/><circle cx="24" cy="34.6" r="3.75" fill="var(--bg)" stroke="var(--ink)" stroke-width="2.5"/><path d="M24 14.3C29.5 7.6 36 5.3 44 4.8" fill="none" stroke="var(--acc)" stroke-width="4.6" stroke-linecap="round"/><circle class="lg-an lg-b1" cx="24" cy="14.3" r="3.5" fill="var(--acc)"/><rect class="lg-an lg-rp" x="22.9" y="17.8" width="2.2" height="10" fill="var(--acc)"/><circle class="lg-an lg-dc" cx="24" cy="14.3" r="5.9" fill="var(--acc)"/><circle class="lg-an lg-ho" cx="24" cy="14.3" r="2.5" fill="var(--bg)"/><circle class="lg-an lg-b2" cx="24" cy="14.3" r="3.5" fill="var(--acc)"/></svg></button><p id="hn"></p></div>
     <label class="hs"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg><input id="hq" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="문항 검색" placeholder="251121, 수열 자작…"><button type="button" class="hx" id="hx" aria-label="검색 지우기" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19"/></svg></button></label>
-    <div class="hf" id="hf"><div role="group" aria-label="출처"><button type="button" data-hf="all">전체</button><button type="button" data-hf="own">자작</button><button type="button" data-hf="exam">기출</button></div><div role="group" aria-label="과목"><button type="button" data-hs="m1">대수</button><button type="button" data-hs="m2">미적분Ⅰ</button></div><button type="button" id="hstar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1.1 6.3L12 17.4l-5.6 3 1.1-6.3L3 9.7l6.2-.9z"/></svg>별표 <span id="hsn"></span></button></div>
+    <div class="hf" id="hf"><div role="group" aria-label="출처"><button type="button" data-hf="all">전체</button><button type="button" data-hf="own">자작</button><button type="button" data-hf="exam">기출</button></div><div role="group" aria-label="과목"><button type="button" data-hs="m1">대수</button><button type="button" data-hs="m2">미적분Ⅰ</button></div><button type="button" id="hstar" aria-label="별표한 문항만 보기" title="별표한 문항만 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1.1 6.3L12 17.4l-5.6 3 1.1-6.3L3 9.7l6.2-.9z"/></svg></button></div>
   </div></section>
   <div class="hw hb" id="hb"></div>
 </main>
@@ -1001,7 +1001,7 @@ function hcard([k,x]){
 }
 function hhome(){
   const n=f=>HM.X.filter(f).length,ys=[...new Set(HM.X.filter(x=>x.mo&&x.mo!=='학평'&&/월|수능/.test(x.mo)).map(x=>x.yy))].sort().reverse(),btn=(q,t,c,cls)=>`<button type="button"${cls?` class="${cls}"`:''} data-hgo="${esc(q)}"${c?'':' disabled'}>${t} ${c}</button>`;
-  return `<div class="htry"><span>예시</span>${['251121','25 수능 21','수열 자작','지수로그 대응점','수열 킬러'].map(t=>`<button type="button" data-hgo="${t}">${t}</button>`).join('')}</div>
+  return `<div class="htry"><span>예시</span>${['251121','지수로그 대응점','수열 킬러'].map(t=>`<button type="button" data-hgo="${t}">${t}</button>`).join('')}</div>
 <div class="hcols"><section><h2>단원</h2>${UNITS.map(u=>{const w=(u.s==='m1'?'대수 ':'미적1 ')+u.name.replace(/\s/g,''),c=o=>n(x=>x.p.subj===u.s&&x.unit===u.id&&x.own===o);return `<div class="hr u"><div><b>${esc(u.name)}</b> <small>${TAX[u.s].name}</small></div>${btn(w+' 자작','자작',c(true),'o')}${btn(w+' 기출','기출',c(false))}</div>`;}).join('')}<button type="button" class="hmap" data-hmap>유형 지도로 찾기</button></section>
 <section><h2>기출</h2>${ys.slice(0,6).map(y=>`<div class="hr y"><b>20${y}학년도</b>${['6월','9월','수능'].map(m=>btn(y+' '+m,m,n(x=>x.yy===y&&x.mo===m))).join('')}</div>`).join('')}<div class="hold">${ys.slice(6).map(y=>`<button type="button" data-hgo="20${y} 기출">20${y}</button>`).join('')}</div></section></div>`;
 }
@@ -1009,7 +1009,7 @@ function hdraw(){
   $('home').hidden=HM.map;$('old').hidden=!HM.map;if(HM.map)return;
   const ready=HM.X.length>0,own=HM.X.filter(x=>x.own).length;
   $('hn').textContent=ready?`기출 ${HM.X.length-own}문항, 자작 ${own}문항`:'';
-  $('hsn').textContent=ready?HM.X.filter(x=>x.own&&x.p.star).length:'';
+  
   $('hx').hidden=!HM.q;
   for(const b of $('hf').querySelectorAll('[data-hf]'))b.setAttribute('aria-pressed',String(b.dataset.hf===HM.f));
   for(const b of $('hf').querySelectorAll('[data-hs]'))b.setAttribute('aria-pressed',String(b.dataset.hs===HM.s));
