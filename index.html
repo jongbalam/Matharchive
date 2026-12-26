@@ -1025,7 +1025,9 @@ function hread(){
   HM.q=u.get('q')||'';HM.f=['own','exam'].includes(u.get('f'))?u.get('f'):'all';HM.s=['m1','m2'].includes(u.get('s'))?u.get('s'):'';HM.star=u.get('star')==='1';HM.max=24;$('hq').value=HM.q;
 }
 function hset(o){Object.assign(HM,{max:24,map:false},o);$('hq').value=HM.q;hsave(true);hdraw();}
-function hgoHome(){if(!$('svo').hidden)closeStem();hset({q:'',f:'all',s:'',star:false});scrollTo(0,0);}
+function hgoHome(){if(!$('svo').hidden)closeStem();hset({q:'',f:'all',s:'',star:false});scrollTo(0,0);hlogo();}
+// 로고를 눌러 첫 화면으로 오면 로고 움직임을 처음부터 한 번 더 보여 준다
+function hlogo(){const L=document.querySelectorAll('.htop .lg-an');L.forEach(e=>e.style.animation='none');document.querySelector('.htop .lg').getBoundingClientRect();L.forEach(e=>e.style.animation='');}
 let ht=null;
 $('hq').addEventListener('input',e=>{const was=hon();HM.q=e.target.value;HM.max=24;$('hx').hidden=!HM.q;clearTimeout(ht);ht=setTimeout(()=>{hsave(!was&&hon());hdraw();},90);});
 $('hq').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;clearTimeout(ht);hsave(false);hdraw();const f=$('hb').querySelector('[data-hstem]');if(matchMedia('(pointer:coarse)').matches)$('hq').blur();else if(f&&hon())f.focus();});
